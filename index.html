@@ -270,7 +270,7 @@ body.playing #screenGame.card{
     </button>
 
     <button class="menu-btn btn-purple" onclick="openBoard()">
-      <span class="ico">&#127942;</span><span id="lblBoardBtn">CLASSEMENT DU JOUR</span>
+      <span class="ico">&#127942;</span><span id="lblBoardBtn">CLASSEMENT GÉNÉRAL</span>
     </button>
 
     <button class="menu-btn btn-comp-orange" id="btnWallet" onclick="goConnectWallet()">
@@ -297,7 +297,7 @@ body.playing #screenGame.card{
   <div class="card hidden" id="screenFree">
     <button class="back-btn" id="backFree" onclick="show('screenMenu')">Retour</button>
     <div class="sec-title" id="freeTitle">JEU LIBRE</div>
-    <div class="sec-sub" id="freeSub">Choisis ta difficulte</div>
+    <div class="sec-sub" id="freeSub">Choisis ta difficulté</div>
     <div id="levelList"></div>
   </div>
 
@@ -305,7 +305,7 @@ body.playing #screenGame.card{
   <div class="card hidden" id="screenBoard">
     <button class="back-btn" id="backBoard" onclick="show('screenMenu')">Retour</button>
     <div class="sec-title" id="boardTitle">CLASSEMENT</div>
-    <div class="sec-sub" id="boardSub">Remis a zero chaque jour</div>
+    <div class="sec-sub" id="boardSub">Un classement par niveau, depuis le début</div>
     <div class="tabs" id="boardTabs"></div>
     <div class="summary-box" id="boardSummary"></div>
     <div class="scores-box">
@@ -325,7 +325,7 @@ body.playing #screenGame.card{
     <div class="hud">
       <div class="chip score"><span class="lab" id="labScore">SCORE</span><span class="num" id="score">0</span></div>
       <div class="chip time"><span class="lab" id="labTime">TEMPS</span><span class="num" id="time">30.0</span></div>
-      <div class="chip ms"><span class="lab" id="labMs">REACTION</span><span class="num" id="reaction">— ms</span></div>
+      <div class="chip ms"><span class="lab" id="labMs">RÉACTION</span><span class="num" id="reaction">— ms</span></div>
     </div>
 
     <div id="stage">
@@ -424,35 +424,35 @@ const LEVELS = [
    ===================================================================== */
 const I18N = {
   fr:{
-    free:'JEU LIBRE', boardBtn:'CLASSEMENT GENERAL', wallet:'CONNECT WALLET',
-    freeTitle:'JEU LIBRE', freeSub:'Choisis ta difficulte',
-    boardTitle:'CLASSEMENT GENERAL', boardSub:'Un classement par niveau, depuis le debut',
+    free:'JEU LIBRE', boardBtn:'CLASSEMENT GÉNÉRAL', wallet:'CONNECT WALLET',
+    freeTitle:'JEU LIBRE', freeSub:'Choisis ta difficulté',
+    boardTitle:'CLASSEMENT GÉNÉRAL', boardSub:'Un classement par niveau, depuis le début',
     top:'🏆 TOP 10', retour:'Retour', menu:'Menu',
-    you:'Toi', notPlayed:'Pas encore joue', champion:'Champion',
-    bestScore:'Meilleur score', bestTime:'Meilleur temps de reaction', points:'points',
+    you:'Toi', notPlayed:'Pas encore joué', champion:'Champion',
+    bestScore:'Meilleur score', bestTime:'Meilleur temps de réaction', points:'points',
     yourBestRun:'Ta meilleure performance', beaten:'Ancienne meilleure performance',
     bestTimeShort:'MEILLEUR TEMPS',
-    firstRun:'Premiere partie sur ce niveau !',
+    firstRun:'Première partie sur ce niveau !',
     goSeeBoard:'Ton classement mondial t\'attend dans la rubrique Classement.',
     worldBoard:'🏆 CLASSEMENT MONDIAL',
-    newRecord:'NOUVEAU RECORD !', noRecord:'Record non battu, rien n\'est envoye.',
+    newRecord:'NOUVEAU RECORD !', noRecord:'Record non battu, rien n\'est envoyé.',
     yourRecord:'Ton record',
-    yourBest:'Ton meilleur', ptsShort:'pts', playersTotal:'joueur(s) classe(s)',
+    yourBest:'Ton meilleur', ptsShort:'pts', playersTotal:'joueur(s) classé(s)',
     lvl:['Facile','Moyen','Difficile'],
-    lvlMeta:['Ouvert a tous','Ouvert a tous','Reserve aux hodlers $FRANC'],
-    score:'SCORE', time:'TEMPS', ms:'REACTION',
+    lvlMeta:['Ouvert à tous','Ouvert à tous','Réservé aux holders $FRANC'],
+    score:'SCORE', time:'TEMPS', ms:'RÉACTION',
     tap:'TAPE !', dontTap:'NE TAPE PAS !',
-    early:'TROP TOT', anticip:'ANTICIPE', missed:'RATE', dodged:'OUF !',
-    ready:'PRET ?', go:'GO !',
-    over:'PARTIE TERMINEE', rank:'RANG', hits:'TOUCHES', missCnt:'RATES',
+    early:'TROP TÔT', anticip:'ANTICIPÉ', missed:'RATÉ', dodged:'OUF !',
+    ready:'PRÊT ?', go:'GO !',
+    over:'PARTIE TERMINÉE', rank:'RANG', hits:'TOUCHÉS', missCnt:'RATÉS',
     best:'MEILLEUR', avg:'MOYENNE', pts:'POINTS',
-    sending:'Envoi du score...', sendFail:'Score non enregistre',
-    tgOnly:'Classement reserve a Telegram',
-    bestToday:'Ton record', players:'joueur(s) classe(s)',
+    sending:'Envoi du score...', sendFail:'Score non enregistré',
+    tgOnly:'Classement réservé à Telegram',
+    bestToday:'Ton record', players:'joueur(s) classé(s)',
     replay:'Rejouer', backMenu:'Retour au menu',
-    lockedLvl:'Ce niveau est reserve aux detenteurs de <b>$FRANC</b>.<br>Connecte ton wallet pour le debloquer !',
-    lockedTitle:'NIVEAU VERROUILLE', connect:'Connecter mon wallet', later:'Plus tard',
-    wConnected:'Connecte', wNoFranc:'Wallet connecte, pas de $FRANC', wNotConnected:'Non connecte',
+    lockedLvl:'Ce niveau est réservé aux détenteurs de <b>$FRANC</b>.<br>Connecte ton wallet pour le débloquer !',
+    lockedTitle:'NIVEAU VERROUILLÉ', connect:'Connecter mon wallet', later:'Plus tard',
+    wConnected:'Connecté', wNoFranc:'Wallet connecté, pas de $FRANC', wNotConnected:'Non connecté',
     nick:'Ton pseudo', noScores:'Aucun score. Sois le premier !',
     loading:'Chargement...', boardFail:'Classement indisponible',
     share:'📣 Partager', legendNo:'NE PAS TAPER',
