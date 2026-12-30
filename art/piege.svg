@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 440 640" width="440" height="640">
+<defs>
+<radialGradient id="c" cx=".34" cy=".28" r=".9"><stop offset="0" stop-color="#fff3e2"/><stop offset=".3" stop-color="#efcda3"/><stop offset=".66" stop-color="#c98a5c"/><stop offset="1" stop-color="#6d2f22"/></radialGradient>
+<linearGradient id="cap" x1="0" x2="1"><stop offset="0" stop-color="#7d8594"/><stop offset=".35" stop-color="#d7dde8"/><stop offset="1" stop-color="#2e3240"/></linearGradient>
+<filter id="b8"><feGaussianBlur stdDeviation="8"/></filter><filter id="b20"><feGaussianBlur stdDeviation="22"/></filter><filter id="b4"><feGaussianBlur stdDeviation="5"/></filter>
+<path id="o" d="M220 146C318 146 408 294 408 424C408 540 326 614 220 614C114 614 32 540 32 424C32 294 122 146 220 146Z"/>
+<path id="f" d="M150 330L186 372L168 408L214 438L200 486L250 512M186 372L236 352L262 384L312 366M214 438L268 432L300 470M168 408L116 424"/>
+<clipPath id="k"><use xlink:href="#o"/></clipPath></defs>
+<path d="M222 130C218 84 250 74 270 54C288 36 312 42 322 60" fill="none" stroke="#2a1a14" stroke-width="25" stroke-linecap="round"/>
+<path d="M222 130C218 84 250 74 270 54C288 36 312 42 322 60" fill="none" stroke="#d9b98a" stroke-width="13" stroke-linecap="round"/>
+<path d="M222 130C218 84 250 74 270 54C288 36 312 42 322 60" fill="none" stroke="#8a5f35" stroke-width="13" stroke-dasharray="5 11"/>
+<use xlink:href="#o" fill="url(#c)"/>
+<g clip-path="url(#k)">
+<path d="M50 520C140 620 340 620 420 420L440 640H0Z" fill="#4a1220" opacity=".55" filter="url(#b20)"/>
+<use xlink:href="#f" fill="none" stroke="#ff5a1f" stroke-width="34" stroke-linejoin="round" opacity=".75" filter="url(#b8)"/>
+<use xlink:href="#f" fill="none" stroke="#3b1010" stroke-width="16" stroke-linejoin="round"/>
+<use xlink:href="#f" fill="none" stroke="#ff7a1f" stroke-width="9" stroke-linejoin="round"/>
+<use xlink:href="#f" fill="none" stroke="#ffe27a" stroke-width="4" stroke-linejoin="round"/>
+<ellipse cx="146" cy="292" rx="34" ry="66" transform="rotate(26 146 292)" fill="#fff" opacity=".75" filter="url(#b8)"/>
+</g>
+<use xlink:href="#o" fill="none" stroke="#2a0f0d" stroke-width="9"/>
+<path d="M160 176C164 130 276 130 280 176C252 194 188 194 160 176Z" fill="url(#cap)" stroke="#1d1a22" stroke-width="9" stroke-linejoin="round"/>
+<ellipse cx="220" cy="136" rx="30" ry="11" fill="#2b2f3b" stroke="#1d1a22" stroke-width="7"/>
+</svg>

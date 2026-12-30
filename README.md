@@ -11,9 +11,11 @@ Mini-jeu de **réflexes de 30 secondes** aux couleurs de **Le Coq Francis**, jou
 
 Une cible apparaît dans l'aire de jeu. **Tape le plus vite possible** — sauf si c'est un renard.
 
+La partie se passe à la **fête du village** : la cible est une cocarde de stand forain, celle du béret de Francis, suspendue à deux cordes. Son pourtour se vide à mesure que le temps passe.
+
 | Cible | Points |
 |-------|:------:|
-| 🥚 🌽 🐛 💰 objets de la ferme | **+1** |
+| 🥚 🌽 🐛 🪙 œuf, maïs, ver, pièce de 1 F | **+1** |
 | 🐓 **Francis** | **+2** |
 | 🃏 **Valet** | **+3** |
 | 👑 **Reine** | **+4** |
@@ -32,13 +34,13 @@ Le **temps de réaction est mesuré en millisecondes**, à partir de la frame r�
 
 ### Les 3 niveaux
 
-| Niveau | Affichage | Temps mort | Cible | Renards | Accès |
-|--------|:---------:|:----------:|-------|:-------:|-------|
-| ⭐ **Facile** | 1,10 s | 430 ms | centrée, taille max | rares | **Tous** |
-| ⭐⭐ **Moyen** | 0,82 s | 310 ms | **position aléatoire** | fréquents | **Tous** |
-| ⭐⭐⭐ **Difficile** | 0,62 s | 215 ms | **position + taille aléatoires** | fréquents + œufs piégés | **Hodlers $FRANC** |
+| Niveau | Décor | Affichage | Temps mort | Cible | Renards | Accès |
+|--------|-------|:---------:|:----------:|-------|:-------:|-------|
+| ⭐ **Facile** | matin | 1,10 s | 430 ms | centrée, en grand (270 px maximum) | rares | **Tous** |
+| ⭐⭐ **Moyen** | coucher de soleil | 0,82 s | 310 ms | **position aléatoire** | fréquents | **Tous** |
+| ⭐⭐⭐ **Difficile** | nuit aux lampions | 0,62 s | 215 ms | **position + taille aléatoires** | fréquents + œufs piégés | **Hodlers $FRANC** |
 
-En Moyen la cible surgit n'importe où dans l'aire de jeu : il faut la **trouver** avant de réagir. En Difficile sa taille varie aussi — la taille actuelle (200 px) est le **maximum**, jamais dépassé, et une petite cible est plus dure à identifier vite. Le « TAPE ! » reste ancré en bas pour ne pas sauter d'un affichage à l'autre.
+En Moyen la cible surgit n'importe où dans l'aire de jeu : il faut la **trouver** avant de réagir. En Difficile sa taille varie aussi — 200 px est le **maximum** dès que la cible bouge, jamais dépassé, et une petite cible est plus dure à identifier vite. Le « TAPE ! » reste ancré en bas pour ne pas sauter d'un affichage à l'autre.
 
 Dans chaque partie, le rythme **s'accélère progressivement** (jusqu'à −22 % sur les 30 s) et les **6 dernières secondes** doublent la fréquence des renards. Chaque niveau a son propre classement général.
 
@@ -106,15 +108,39 @@ Migration SQL : [`supabase/migrations/`](supabase/migrations/) (également versi
 
 ---
 
+## 🐓 Les animations
+
+Les personnages ne sont pas des images fixes. Chaque dessin est posé sur un **maillage** que des « os » déforment (tête, queue, pattes, aile, robe), et des **ressorts** font traîner la tête et la queue derrière le corps. Le rendu est en WebGL ; sans WebGL, les images entières bougent en 2D.
+
+| Personnage | En attendant | Touché | Raté |
+|---|---|---|---|
+| **Francis** | coups de tête, claquettes, ailes | yeux en cœur, bond, vrille, plumes | fond en larmes et tombe du perchoir |
+| **Valet** | se dandine et salue | fait la roue | tourne le dos |
+| **Reine** | entre en pirouette, robe qui balance | double pirouette | tourne le dos |
+| **Roi** | tombe de tout son poids, bombe le torse | s'accroupit et décolle | tourne le dos |
+| **Renard** | ondule, la queue fouette | te saute dessus | file, tu as bien fait |
+
+Francis est aussi **en médaillon au milieu du tableau d'affichage** et réagit à chaque coup : ravi, déçu, choqué, malin quand tu esquives un renard, sous pression dans les 6 dernières secondes.
+
+Les animations ne changent rien au jeu : la cible est visible dès la première image, le chrono part de cette image-là, et une sortie est toujours finie avant la cible suivante.
+
+---
+
 ## 🗂️ Structure
 
 ```
-index.html                  tout le jeu (menu, moteur, classement)
-assets/                     les coqs, repris de ChickenFight
-supabase/migrations/        table + RPC du classement
+index.html                  l'interface, le moteur, le classement
+js/decor.js                 la fête du village : matin, soir, nuit
+js/acteurs.js               maillage, os, ressorts et chorégraphies
+js/effets.js                cocarde, perchoir, plumes, éclats, points
+assets/                     les planches (corps, aile, paupières) prêtes à animer
+art/                        les sources SVG du renard et des objets
+supabase/                   Edge Function, table et RPC du classement
 ```
 
-Le menu, les cadenas SVG, la palette et le système d'écrans sont repris de **Mastermind** pour que les jeux Francis restent cohérents.
+Francis vient des dessins de **Chicken Blast**, le Valet, la Reine et le Roi de **Chicken Fight**, avec des détourages refaits. Les cadenas SVG et le système d'écrans restent ceux de **Mastermind**.
+
+Après une modification dans `js/`, augmenter le numéro `?v=` en bas de `index.html`, sinon les navigateurs gardent l'ancienne version quelques minutes.
 
 ## 🚀 Lancer en local
 

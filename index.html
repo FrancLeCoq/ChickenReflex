@@ -4,362 +4,337 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#3f9fe6">
 <title>CHICKEN REFLEX — Le Coq Francis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;800;900&display=swap">
+<link rel="preload" as="image" href="assets/francis-pilote.webp">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Bangers&family=Fredoka+One&display=swap');
-
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 :root{
-  --bg1:#0d0520; --bg2:#1a0840;
-  --gold:#FFD700; --purple:#c084fc; --purple-d:#6d28d9;
-  --green:#16a34a; --green-l:#a3e635;
-  --orange:#d97706; --orange-l:#fcd34d;
-  --cyan:#0ea5e9; --red:#ef4444;
-  --txt:#fff; --muted:#c9aaee;
+  --bleu:#2450b8; --bleu-f:#163a8e; --encre:#16225a;
+  --rouge:#e3263b; --rouge-f:#a5122a;
+  --paille:#ffd23f; --paille-f:#d9930c;
+  --creme:#fffaf0; --creme-f:#f1e6d0;
+  --herbe:#3f9a3c; --herbe-f:#256b2b;
+  --doux:#5a6493;
+  --titre:'Lilita One','Fredoka One',system-ui,sans-serif;
+  --texte:'Nunito',system-ui,sans-serif;
 }
 html,body{height:100%}
 body{
-  background:linear-gradient(160deg,var(--bg1),var(--bg2));
-  background-attachment:fixed;
-  font-family:'Fredoka One',cursive;
-  color:var(--txt);
-  min-height:100vh;
+  background:#8fcdf0; color:var(--encre);
+  font-family:var(--texte); font-weight:800;
+  min-height:100vh; min-height:100dvh; overflow-x:hidden;
   display:flex; flex-direction:column; align-items:center;
-  padding:14px 14px calc(14px + env(safe-area-inset-bottom));
-  overflow-x:hidden;
 }
-body::before{
-  content:''; position:fixed; top:-120px; left:50%; transform:translateX(-50%);
-  width:380px; height:380px; border-radius:50%;
-  background:radial-gradient(circle,rgba(120,40,200,0.35),transparent 70%);
-  pointer-events:none; z-index:0;
-}
-.app{width:100%; max-width:420px; position:relative; z-index:1; display:flex; flex-direction:column; align-items:center}
-
-/* ===== HEADER ===== */
-.brand{display:flex; flex-direction:column; align-items:center; margin-bottom:14px; margin-top:4px}
-.brand img{width:96px; height:96px; object-fit:contain; filter:drop-shadow(0 6px 18px rgba(0,0,0,0.6)); animation:bob 3.2s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
-.brand h1{
-  font-family:'Bangers',cursive; font-size:34px; letter-spacing:4px;
-  color:var(--gold); text-shadow:0 0 22px rgba(255,215,0,0.55),0 3px 0 rgba(0,0,0,0.35);
-  margin-top:2px; line-height:1;
-}
-.brand .tagline{font-size:11px; color:var(--muted); letter-spacing:1px; margin-top:3px}
-
-/* ===== CARD ===== */
-.card{
-  width:100%;
-  background:linear-gradient(145deg,rgba(13,5,32,0.95),rgba(30,10,65,0.95));
-  border:2px solid rgba(180,100,255,0.30);
-  border-radius:24px; padding:22px 18px;
-  box-shadow:0 0 50px rgba(120,40,200,0.35);
-}
+body[data-heure=soir]{background:#c9606f}
+body[data-heure=nuit]{background:#1f3a86}
 .hidden{display:none!important}
+button{font:inherit; color:inherit; border:0; background:none; cursor:pointer; touch-action:manipulation}
+button:focus-visible{outline:3px solid var(--paille); outline-offset:3px}
 
-/* ===== PLEIN ECRAN EN JEU ===== */
-body.playing{padding:0; justify-content:flex-start}
-body.playing .brand{display:none}
-body.playing .app{max-width:480px}
-body.playing #screenGame.card{
-  border:none; border-radius:0; box-shadow:none; background:transparent;
-  padding:10px 10px calc(14px + env(safe-area-inset-bottom));
-  min-height:100vh; display:flex; flex-direction:column;
-}
+/* ===== TOILES : décor, cible, acteurs, effets ===== */
+#decor{position:fixed; inset:0; z-index:0; overflow:hidden; pointer-events:none}
+#decor canvas,#jeu,#scene,#fx{position:absolute; left:0; top:0; width:100%; height:100%}
+#decor #nuages{left:-12%; width:124%}
+#nuages{animation:derive 90s ease-in-out infinite alternate}
+@keyframes derive{from{transform:translateX(-7%)}to{transform:translateX(9%)}}
+#jeu,#scene,#fx{position:fixed; pointer-events:none}
+#jeu{z-index:1}
+#scene{z-index:3}
+#fx{z-index:4}
+body.modale #scene{z-index:60}
+body.modale #fx{z-index:61}
+/* Alerte renard, et sprint final */
+#voile{position:fixed; inset:0; z-index:1; pointer-events:none; opacity:0; transition:opacity .09s;
+  background:radial-gradient(ellipse at 50% 52%,rgba(190,12,40,0) 42%,rgba(190,12,40,.62) 100%)}
+body.piege #voile{opacity:1}
+body.secousse #terre,body.secousse #jeu,body.secousse #scene{animation:secousse .32s linear}
+@keyframes secousse{0%,100%{transform:none}15%{transform:translate(-9px,5px)}35%{transform:translate(8px,-6px)}55%{transform:translate(-6px,-4px)}75%{transform:translate(4px,4px)}}
 
-/* ===== Menu buttons ===== */
+.app{width:100%; max-width:440px; position:relative; z-index:2; flex:1; display:flex; flex-direction:column;
+  padding:max(12px,env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom))}
+.ecran{flex:1; display:flex; flex-direction:column}
+
+/* ===== PLAQUES ÉMAILLÉES (boutons) ===== */
 .menu-btn{
-  width:100%; padding:18px; border:none; border-radius:16px;
-  font-family:'Bangers',cursive; font-size:22px; letter-spacing:2px;
-  color:#fff; cursor:pointer; margin-bottom:14px;
-  display:flex; align-items:center; justify-content:center; gap:12px;
-  touch-action:manipulation; transition:transform .12s,box-shadow .12s,opacity .12s;
-  position:relative; overflow:hidden;
+  --f:var(--bleu); --o:var(--bleu-f); --c:#fff;
+  position:relative; width:100%; min-height:58px; padding:11px 48px; margin-bottom:13px;
+  display:flex; align-items:center; justify-content:center; gap:11px;
+  font-family:var(--titre); font-weight:400; font-size:21px; letter-spacing:.4px; line-height:1.05; color:var(--c);
+  border-radius:15px; background:linear-gradient(180deg,var(--f),var(--o));
+  box-shadow:inset 0 0 0 3px var(--o),inset 0 0 0 5px var(--c),0 5px 0 rgba(13,20,58,.55),0 11px 20px rgba(13,20,58,.28);
+  transition:transform .09s,box-shadow .09s;
 }
-.menu-btn:active{transform:scale(0.97)}
-.menu-btn .ico{font-size:24px; line-height:1}
-.menu-btn .lock{position:absolute; right:14px; font-size:20px; display:flex; align-items:center}
-#btnWallet{padding-right:44px; padding-top:12px; padding-bottom:12px; font-size:18px}
-.wallet-text{display:flex; flex-direction:column; align-items:center; line-height:1.1}
-.wallet-sub{font-family:'Fredoka One',cursive; font-size:10px; letter-spacing:.5px; margin-top:3px; opacity:.95}
-.wallet-sub.ok{color:#bbf7d0}
-.wallet-sub.warn{color:#fde68a}
-
-.btn-unique{background:linear-gradient(135deg,#7c3aed,#4c1d95); box-shadow:0 5px 22px rgba(124,58,237,0.45)}
-.btn-comp-green{background:linear-gradient(135deg,#16a34a,#15803d); box-shadow:0 5px 22px rgba(22,163,74,0.45)}
-.btn-comp-orange{background:linear-gradient(135deg,#d97706,#b45309); box-shadow:0 5px 22px rgba(217,119,6,0.40)}
-.btn-purple{background:linear-gradient(135deg,#a855f7,#6d28d9); box-shadow:0 5px 22px rgba(168,85,247,0.45)}
-.btn-neutral{background:rgba(255,255,255,0.10); border:1px solid rgba(168,85,247,0.35)}
+.menu-btn::after{content:''; position:absolute; left:9px; right:9px; top:8px; height:34%; border-radius:9px 9px 40px 40px;
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,0)); pointer-events:none}
+.menu-btn:active{transform:translateY(4px); box-shadow:inset 0 0 0 3px var(--o),inset 0 0 0 5px var(--c),0 1px 0 rgba(13,20,58,.55),0 3px 8px rgba(13,20,58,.28)}
+.menu-btn .ico{position:absolute; left:17px; width:27px; height:27px; display:block}
+.menu-btn .lock{position:absolute; right:17px; display:flex}
+.btn-unique{--f:#f0394c; --o:var(--rouge-f); min-height:70px; font-size:28px}
+.btn-purple{--f:#3164d6; --o:var(--bleu-f)}
+.btn-comp-green{--f:#4fae45; --o:var(--herbe-f)}
+.btn-comp-orange{--f:#ffd23f; --o:#e59d12; --c:#4a2607}
+.btn-neutral{--f:#fffdf7; --o:#efe3cb; --c:var(--encre)}
+.wallet-text{display:flex; flex-direction:column; align-items:center; gap:2px}
+.wallet-sub{font-family:var(--texte); font-weight:800; font-size:13px; letter-spacing:0}
+.wallet-sub:empty{display:none}
 
 .back-btn{
-  width:auto; padding:8px 14px; margin-bottom:12px; border-radius:11px; cursor:pointer;
-  background:rgba(255,255,255,0.08); border:1px solid rgba(168,85,247,0.35);
-  color:var(--muted); font-family:'Fredoka One',cursive; font-size:12px; touch-action:manipulation;
+  align-self:flex-start; min-height:40px; padding:0 16px 0 11px; display:inline-flex; align-items:center; gap:6px;
+  font-weight:900; font-size:15px; color:var(--encre); border-radius:12px; background:var(--creme);
+  box-shadow:inset 0 0 0 2px var(--encre),0 3px 0 rgba(13,20,58,.5);
 }
-.sec-title{font-family:'Bangers',cursive; font-size:24px; letter-spacing:2px; color:var(--gold); text-align:center}
-.sec-sub{font-size:11px; color:var(--muted); text-align:center; margin:4px 0 16px}
+.back-btn::before{content:''; width:9px; height:9px; margin-left:3px; border-left:3.5px solid; border-bottom:3.5px solid; border-radius:1px; transform:rotate(45deg)}
+.back-btn:active{transform:translateY(2px); box-shadow:inset 0 0 0 2px var(--encre),0 1px 0 rgba(13,20,58,.5)}
 
-.lang-row{display:flex; gap:12px; justify-content:center; margin-top:4px}
-.flag-btn{width:44px; height:30px; border-radius:7px; overflow:hidden; cursor:pointer; padding:0;
-  border:2px solid rgba(255,255,255,0.25); background:none; opacity:.45; transition:opacity .15s,border-color .15s}
-.flag-btn.on{opacity:1; border-color:var(--gold)}
+/* ===== ACCUEIL ===== */
+.lang-row{position:absolute; right:16px; top:max(12px,env(safe-area-inset-top)); display:flex; gap:8px; z-index:2}
+.flag-btn{width:42px; height:30px; padding:0; border-radius:7px; overflow:hidden; opacity:.6; box-shadow:0 0 0 2px rgba(255,255,255,.7),0 2px 5px rgba(13,20,58,.35)}
+.flag-btn.on{opacity:1; box-shadow:0 0 0 3px var(--encre),0 2px 6px rgba(13,20,58,.4)}
 .flag-btn svg{width:100%; height:100%; display:block}
+.logo{display:block; width:min(100%,350px); margin:36px auto 0; overflow:visible}
+.logo text{font-family:var(--titre); text-anchor:middle; paint-order:stroke; stroke-linejoin:round}
+#heros{flex:1; min-height:250px; max-height:430px; width:100%; cursor:pointer}
+.menu-bas{margin-top:4px}
 
-/* ===== Difficulty buttons ===== */
+/* ===== PANNEAUX ===== */
+.panneau{
+  width:100%; margin-top:12px; padding:18px 15px; border-radius:22px; color:var(--encre); background:var(--creme);
+  box-shadow:inset 0 0 0 4px var(--bleu),inset 0 0 0 7px var(--creme),inset 0 0 0 8.500px rgba(36,80,184,.35),0 6px 0 rgba(13,20,58,.45),0 18px 34px rgba(13,20,58,.3);
+}
+.sec-title{font-family:var(--titre); font-weight:400; font-size:27px; line-height:1.05; text-align:center; color:var(--bleu-f)}
+.sec-sub{font-size:14px; color:var(--doux); text-align:center; margin:3px 0 14px}
+
+/* Un niveau = une carte postale */
 .lvl-btn{
-  width:100%; display:flex; align-items:center; justify-content:space-between;
-  padding:15px 16px; border-radius:14px; margin-bottom:11px; cursor:pointer;
-  font-family:'Fredoka One',cursive; font-size:15px; color:#fff;
-  border:1.5px solid rgba(168,85,247,0.35); background:rgba(124,58,237,0.18);
-  touch-action:manipulation; transition:transform .12s;
+  position:relative; width:100%; min-height:92px; margin-bottom:12px; display:flex; align-items:stretch; text-align:left;
+  border-radius:16px; overflow:hidden; background:#fff; box-shadow:0 0 0 2.500px var(--encre),0 5px 0 rgba(22,34,90,.55);
+  transition:transform .09s,box-shadow .09s;
 }
-.lvl-btn:active{transform:scale(0.98)}
-.lvl-btn.unlocked{border-color:rgba(34,197,94,0.7); background:linear-gradient(135deg,rgba(22,163,74,0.30),rgba(21,128,61,0.30))}
-.lvl-btn.lockedb{border-color:rgba(217,119,6,0.7); background:linear-gradient(135deg,rgba(217,119,6,0.22),rgba(180,83,9,0.22))}
-.lvl-btn .lk{font-size:18px; display:flex; align-items:center; flex:0 0 auto}
-.lvl-btn .ll{display:flex; flex-direction:column; align-items:flex-start; text-align:left;
-  gap:2px; flex:1; min-width:0}
-.lvl-btn .stars{font-size:13px}
-.lvl-btn .meta-mini{font-size:10px; color:var(--muted)}
+.lvl-btn:active{transform:translateY(3px); box-shadow:0 0 0 2.500px var(--encre),0 2px 0 rgba(22,34,90,.55)}
+.lvl-btn canvas{flex:0 0 104px; width:104px; align-self:stretch; object-fit:cover; min-height:92px; border-right:2.500px solid var(--encre)}
+.lvl-btn .ll{flex:1; min-width:0; padding:10px 6px 10px 13px; display:flex; flex-direction:column; justify-content:center; gap:1px}
+.lvl-btn .nom{display:flex; align-items:center; gap:8px; font-family:var(--titre); font-weight:400; font-size:21px; line-height:1.1}
+.etoiles{display:inline-flex; gap:1px}
+.etoiles svg{width:15px; height:15px; fill:#d8d3c6}
+.etoiles .on{fill:#f5ac12; stroke:#a86506; stroke-width:1.5}
+.lvl-btn .meta-mini{font-size:13px; color:var(--doux); line-height:1.25}
+.lvl-btn .lk{flex:0 0 42px; display:flex; align-items:center; justify-content:center}
+.lvl-btn.lockedb canvas{filter:saturate(.45) brightness(.86)}
+.sum{display:flex; flex-direction:column; margin-top:6px; padding-top:6px; border-top:2px dotted #d9ceb4; font-size:13px; line-height:1.3; color:var(--doux)}
+.sum-name{color:var(--encre); font-weight:900; display:flex; align-items:center; gap:5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.sum b{color:var(--rouge-f)}
+.rosette{flex:none; width:15px; height:15px; border-radius:50%; background:radial-gradient(circle,var(--rouge) 0 28%,#fff 31% 58%,var(--bleu) 62%)}
 
-/* Resume sous chaque niveau : le champion, son score et son temps */
-.sum{display:flex; flex-direction:column; align-items:flex-start; text-align:left;
-  gap:1px; margin-top:6px; font-size:11px}
-.sum-name{color:var(--gold); font-size:13px}
-.sum-stat{color:var(--muted); font-size:10.5px}
-.sum-stat b{color:var(--green-l); font-family:'Bangers',cursive; font-size:13px; letter-spacing:1px}
-.sum.empty, .sum-empty{color:var(--muted); font-size:11px; opacity:.85}
+/* Les cibles */
+.legend{display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; margin-top:4px}
+.legend .lg{display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:1px; padding:6px 2px 5px; border-radius:12px; background:#e8f1fb}
+.legend canvas{width:100%; max-width:56px; height:56px; object-fit:contain}
+.legend b{font-family:var(--titre); font-weight:400; font-size:18px; color:var(--herbe-f)}
+.legend .no{grid-column:1/-1; flex-direction:row; justify-content:center; gap:10px; background:#ffe3e0; padding:5px 8px}
+.legend .no canvas{width:44px; height:44px}
+.legend .no b{color:var(--rouge-f)}
 
-/* Entete du classement */
-.summary-box{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:12px}
-.sum-card{background:rgba(255,255,255,0.05); border:1px solid rgba(168,85,247,0.28);
-  border-radius:13px; padding:10px 8px; text-align:center; display:flex; flex-direction:column; gap:1px}
-.sum-card.top{border-color:rgba(255,215,0,0.55); background:linear-gradient(145deg,rgba(255,215,0,0.14),rgba(217,119,6,0.10))}
-.sum-card.me{border-color:rgba(34,197,94,0.5); background:linear-gradient(145deg,rgba(22,163,74,0.20),rgba(21,128,61,0.14))}
-.sum-card.me.none{border-color:rgba(168,85,247,0.28); background:rgba(255,255,255,0.04)}
-.sum-card .cap{font-size:9px; color:var(--muted); letter-spacing:.5px}
-.sum-card b{font-family:'Bangers',cursive; font-size:20px; letter-spacing:1px;
-  overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.sum-card.top b{color:var(--gold)}
-.sum-card.me b{color:var(--green-l)}
-.sum-card .pt{font-size:11px}
-.sum-card .ms{font-size:9px; color:var(--muted)}
-.sum-players{grid-column:1/-1; text-align:center; font-size:10px; color:var(--muted)}
-.sum-empty{grid-column:1/-1; text-align:center; padding:6px}
-
-/* ===== Scores ===== */
-.scores-box{margin-top:6px; background:rgba(255,255,255,0.04); border:1px solid rgba(168,85,247,0.25); border-radius:14px; padding:14px}
-.scores-box .sh{font-family:'Bangers',cursive; letter-spacing:1px; color:var(--gold); font-size:16px; margin-bottom:10px; text-align:center}
-.score-row{display:flex; align-items:center; gap:8px; padding:8px 10px; border-radius:10px; margin-bottom:6px; font-size:13px; background:rgba(255,255,255,0.03)}
-.score-row.me{background:rgba(168,85,247,0.22); border:1px solid rgba(192,132,252,0.5)}
-.score-row .rank{font-family:'Bangers',cursive; font-size:18px; width:30px; flex:0 0 auto}
-.score-row.r1 .rank{color:#FFD700}.score-row.r2 .rank{color:#d1d5db}.score-row.r3 .rank{color:#cd7f32}
-.score-row .who{flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-.score-row .val{font-family:'Bangers',cursive; letter-spacing:1px; color:var(--green-l); font-size:16px}
-.score-row .meta{font-size:10px; color:var(--muted); width:52px; text-align:right; flex:0 0 auto}
-.score-gap{text-align:center; color:var(--muted); font-size:18px; letter-spacing:4px;
-  padding:2px 0 4px; opacity:.7}
-.no-scores{text-align:center; color:var(--muted); font-size:12px; padding:8px; line-height:1.6}
-
+/* ===== CLASSEMENT ===== */
 .tabs{display:flex; gap:6px; margin-bottom:12px}
-.tab{flex:1; padding:8px 4px; border-radius:10px; cursor:pointer; font-family:'Fredoka One',cursive; font-size:11px;
-  background:rgba(255,255,255,0.06); border:1px solid rgba(168,85,247,0.3); color:var(--muted); touch-action:manipulation}
-.tab.on{background:linear-gradient(135deg,#a855f7,#6d28d9); color:#fff; border-color:transparent}
+.tab{flex:1; min-height:42px; border-radius:11px; font-weight:900; font-size:14px; color:var(--bleu-f); background:#e8f1fb}
+.tab.on{background:var(--bleu); color:#fff; box-shadow:inset 0 0 0 2px var(--bleu-f),0 3px 0 rgba(22,34,90,.4)}
+.summary-box{display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:8px; margin-bottom:10px}
+.sum-card{padding:10px 8px; border-radius:14px; text-align:center; display:flex; flex-direction:column; background:#e8f1fb}
+.sum-card.top{background:linear-gradient(180deg,#ffe48a,#ffd23f)}
+.sum-card .cap{font-size:13px; color:var(--doux)} .sum-card.top .cap{color:#7a4a08}
+.sum-card b{font-family:var(--titre); font-weight:400; font-size:22px; line-height:1.15; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.sum-card .pt,.sum-card .ms{font-size:13px}
+.sum-players,.sum-empty{grid-column:1/-1; text-align:center; font-size:13px; color:var(--doux)}
+.scores-box .sh{font-family:var(--titre); font-weight:400; font-size:19px; text-align:center; margin:4px 0 8px}
+.score-row{display:flex; align-items:center; gap:9px; min-height:44px; padding:5px 10px 5px 7px; border-radius:11px; margin-bottom:5px; font-size:15px; background:#f6efdf}
+.score-row.me{background:#d6e6ff; box-shadow:inset 0 0 0 2px var(--bleu)}
+.score-row .rank{flex:none; min-width:32px; height:32px; padding:0 5px; border-radius:16px; display:grid; place-items:center; font-family:var(--titre); font-weight:400; font-size:15px; color:var(--doux)}
+.score-row.r1 .rank{background:radial-gradient(circle at 35% 30%,#fff2b0,#ffc72e 45%,#d98a0c); color:#5a3204}
+.score-row.r2 .rank{background:radial-gradient(circle at 35% 30%,#fff,#cfd6e2 45%,#8f9ab0); color:#2b3350}
+.score-row.r3 .rank{background:radial-gradient(circle at 35% 30%,#ffdcb8,#dc9355 45%,#9a5423); color:#46200a}
+.score-row .who{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+.score-row .val{font-family:var(--titre); font-weight:400; font-size:20px; color:var(--rouge-f)}
+.score-row .meta{flex:none; width:58px; text-align:right; font-size:13px; color:var(--doux)}
+.score-gap{text-align:center; font-size:20px; line-height:1; color:var(--doux); padding:0 0 6px}
+.no-scores{text-align:center; font-size:14px; color:var(--doux); padding:8px}
+.no-scores:empty{display:none}
 
-/* ===== GAME SCREEN ===== */
-.game-top{display:flex; align-items:center; justify-content:space-between; width:100%; margin-bottom:10px; gap:8px}
-.game-top .lvl-badge{font-family:'Bangers',cursive; letter-spacing:1px; font-size:16px; color:var(--gold); text-align:right}
-.hud{display:flex; gap:8px; flex-wrap:wrap; justify-content:center; width:100%; margin-bottom:10px}
-.hud .chip{background:rgba(255,255,255,0.06); border:1px solid rgba(168,85,247,0.3);
-  border-radius:12px; padding:6px 12px; display:flex; align-items:center; gap:6px}
-.hud .chip .lab{font-size:9px; color:var(--muted); letter-spacing:.5px}
-.hud .chip .num{font-family:'Bangers',cursive; font-size:17px; letter-spacing:1px}
-.chip.score .num{color:var(--green-l)}
-.chip.time .num{color:var(--cyan)}
-.chip.ms .num{color:var(--orange-l)}
+/* ===== EN JEU ===== */
+body.playing{overflow:hidden; position:fixed; inset:0}
+body.playing .app{max-width:480px; padding:max(8px,env(safe-area-inset-top)) 10px 0}
+.game-top{display:flex; align-items:center; justify-content:space-between}
+.lvl-badge{display:flex; align-items:center; gap:7px; min-height:40px; padding:0 14px; border-radius:12px; font-family:var(--titre); font-weight:400; font-size:17px; color:var(--encre); background:var(--creme); box-shadow:inset 0 0 0 2px var(--encre),0 3px 0 rgba(13,20,58,.5)}
+/* Le tableau d'affichage : Francis au milieu, qui réagit à chaque coup */
+.hud{position:relative; display:grid; grid-template-columns:minmax(0,1fr) 92px minmax(0,1fr); height:64px; margin-top:24px; border-radius:18px;
+  background:linear-gradient(180deg,#2c5bcb,var(--bleu-f)); box-shadow:inset 0 0 0 3px var(--bleu-f),inset 0 0 0 5px #fff,0 5px 0 rgba(13,20,58,.5),0 10px 18px rgba(13,20,58,.25); color:#fff}
+.chip{display:flex; flex-direction:column; align-items:center; justify-content:center; line-height:1.02}
+.chip .lab{font-size:13px; font-weight:900; opacity:.86}
+.chip .num{font-family:var(--titre); font-weight:400; font-size:28px; font-variant-numeric:tabular-nums; white-space:nowrap}
+.chip.ms .num{font-size:22px; line-height:1.27; color:#ffe48a}
+.chip .num.saute{animation:saute .26s ease-out}
+@keyframes saute{0%{transform:scale(1.5) rotate(-5deg)}60%{transform:scale(.95)}100%{transform:none}}
+.medaillon{justify-self:center; align-self:center; width:88px; height:88px; margin-top:-10px; border-radius:50%;
+  background:radial-gradient(circle,#dff1ff 0 52%,#a9d3f5 100%); box-shadow:0 0 0 4px #fff,0 0 0 9px var(--rouge),0 0 0 11px #fff,0 7px 0 9px rgba(13,20,58,.3)}
+.chrono{position:relative; height:24px; margin:17px 6px 0; border-radius:12px; background:rgba(13,20,58,.62); box-shadow:0 0 0 3px #fff,0 4px 0 3px rgba(13,20,58,.35); overflow:hidden}
+.chrono i{position:absolute; inset:0; transform-origin:0 50%; background:linear-gradient(180deg,#ffe27a,#f5ac12); border-radius:12px}
+.chrono span{position:relative; display:flex; align-items:center; justify-content:center; gap:7px; height:24px; font-size:14px; font-weight:900; color:#fff; text-shadow:0 1px 0 var(--encre),0 0 5px var(--encre),0 0 2px var(--encre)}
+.chrono .num{font-family:var(--titre); font-weight:400; font-size:17px; min-width:34px; font-variant-numeric:tabular-nums}
+body.rush .chrono i{background:linear-gradient(180deg,#ff7a5c,#e3263b)}
+body.rush .chrono{animation:bat .5s ease-in-out infinite alternate}
+@keyframes bat{to{transform:scale(1.025)}}
+/* Aire de tap : volontairement énorme, c'est un jeu de réflexes. */
+#stage{position:relative; flex:1; min-height:300px; margin:10px -10px 0; touch-action:none; cursor:pointer}
+#hint{position:absolute; left:50%; bottom:calc(14px + env(safe-area-inset-bottom)); transform:translateX(-50%); padding:8px 24px 9px; white-space:nowrap;
+  font-family:var(--titre); font-size:26px; line-height:1.1; color:#fff; border-radius:14px; background:var(--herbe-f);
+  box-shadow:inset 0 0 0 3px var(--herbe-f),inset 0 0 0 5px #fff,0 5px 0 rgba(13,20,58,.5)}
+#hint.no{background:var(--rouge-f); box-shadow:inset 0 0 0 3px var(--rouge-f),inset 0 0 0 5px #fff,0 5px 0 rgba(13,20,58,.5)}
+#hint:empty{display:none}
+#hint.depart{bottom:auto; top:44%; font-size:46px; padding:14px 38px 16px; border-radius:20px; background:var(--rouge); box-shadow:inset 0 0 0 4px var(--rouge-f),inset 0 0 0 7px #fff,0 7px 0 rgba(13,20,58,.5); animation:claque .3s ease-out}
+#hint.depart.feu{background:var(--herbe); box-shadow:inset 0 0 0 4px var(--herbe-f),inset 0 0 0 7px #fff,0 7px 0 rgba(13,20,58,.5); animation-name:claque2}
+@keyframes claque{0%{transform:translateX(-50%) scale(1.6) rotate(-6deg)}70%{transform:translateX(-50%) scale(.95)}100%{transform:translateX(-50%)}}
+@keyframes claque2{0%{transform:translateX(-50%) scale(1.5) rotate(5deg)}70%{transform:translateX(-50%) scale(.95)}100%{transform:translateX(-50%)}}
 
-/* Aire de tap : volontairement enorme, c'est un jeu de reflexes. */
-#stage{
-  position:relative; flex:1; width:100%; min-height:340px;
-  display:flex; flex-direction:column; align-items:center; justify-content:center;
-  border-radius:22px; border:2px dashed rgba(168,85,247,0.30);
-  background:radial-gradient(circle at 50% 45%,rgba(124,58,237,0.20),transparent 65%);
-  touch-action:manipulation; cursor:pointer; overflow:hidden; transition:border-color .1s,background .1s;
-}
-#stage.live{border-style:solid; border-color:rgba(34,197,94,0.65); background:radial-gradient(circle at 50% 45%,rgba(22,163,74,0.22),transparent 65%)}
-#stage.trap{border-color:rgba(239,68,68,0.8); background:radial-gradient(circle at 50% 45%,rgba(239,68,68,0.25),transparent 65%)}
-
-/* La cible est posee en absolu : Facile la centre, Moyen et Difficile la
-   deplacent, Difficile fait aussi varier sa taille (200px = maximum). */
-.sprite-wrap{position:absolute; width:200px; height:200px;
-  display:flex; align-items:center; justify-content:center}
-.sp{display:none; max-width:100%; max-height:100%; object-fit:contain;
-  filter:drop-shadow(0 8px 20px rgba(0,0,0,0.55)); pointer-events:none}
-.sp.on{display:block; animation:pop .13s ease-out}
-.sp.emoji{line-height:1; align-items:center; justify-content:center}
-.sp.emoji.on{display:flex}
-@keyframes pop{from{transform:scale(0.72)}to{transform:scale(1)}}
-
-.badge-bomb{position:absolute; right:24px; bottom:26px; font-size:38px; display:none; pointer-events:none}
-.badge-bomb.on{display:block}
-.tgt-val{position:absolute; top:10px; right:14px; font-family:'Bangers',cursive; font-size:22px;
-  color:var(--gold); display:none; pointer-events:none}
-.tgt-val.on{display:block}
-
-#hint{position:absolute; left:0; right:0; bottom:10px; text-align:center;
-  font-family:'Bangers',cursive; font-size:30px; letter-spacing:3px; min-height:38px}
-#hint.go{color:var(--green-l)}
-#hint.no{color:#fca5a5}
-#flash{position:absolute; top:44%; left:0; right:0; text-align:center;
-  font-family:'Bangers',cursive; font-size:46px; letter-spacing:2px;
-  opacity:0; transition:opacity .12s; pointer-events:none; text-shadow:0 3px 0 rgba(0,0,0,.4)}
-#flash.show{opacity:1}
-#flash.ok{color:var(--green-l)}
-#flash.bad{color:#fca5a5}
-
-.legend{display:flex; flex-wrap:wrap; gap:6px; justify-content:center; margin-top:10px}
-.legend .lg{display:flex; align-items:center; gap:4px; font-size:10px; color:var(--muted);
-  background:rgba(255,255,255,0.05); border-radius:8px; padding:4px 8px}
-.legend .lg img{width:20px; height:20px; object-fit:contain}
-.legend .lg b{color:var(--gold); font-family:'Bangers',cursive; font-size:13px; letter-spacing:.5px}
-.legend .lg.no b{color:#fca5a5}
-
-/* ===== MODAL ===== */
-.modal-bg{position:fixed; inset:0; background:rgba(5,0,15,0.82); display:none;
-  align-items:center; justify-content:center; z-index:50; padding:18px}
+/* ===== MODALE ===== */
+.modal-bg{position:fixed; inset:0; z-index:50; display:none; align-items:center; justify-content:center; padding:14px; overflow-y:auto; background:rgba(13,20,58,.62)}
 .modal-bg.on{display:flex}
-.modal{width:100%; max-width:360px; background:linear-gradient(145deg,#15082e,#26104f);
-  border:2px solid rgba(180,100,255,0.4); border-radius:22px; padding:22px 18px; text-align:center;
-  box-shadow:0 0 60px rgba(120,40,200,0.5)}
-.modal img{width:92px; height:92px; object-fit:contain; margin-bottom:6px; filter:drop-shadow(0 6px 16px rgba(0,0,0,.6))}
-.modal h3{font-family:'Bangers',cursive; font-size:26px; letter-spacing:2px; color:var(--gold); margin-bottom:6px}
-.modal p{font-size:12px; color:var(--muted); line-height:1.7; margin-bottom:14px}
-.stat-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0 10px}
-.stat-grid > div{background:rgba(255,255,255,0.05); border-radius:11px; padding:9px 4px}
-.stat-grid span{display:block; font-size:9px; color:var(--muted); letter-spacing:.5px}
-.stat-grid b{display:block; font-family:'Bangers',cursive; font-size:20px; letter-spacing:1px; margin-top:2px}
-.stat-grid b.gold{color:var(--gold)}
-.prev-best{display:flex; flex-direction:column; gap:1px; margin:2px 0 10px;
-  background:rgba(255,255,255,0.05); border:1px solid rgba(168,85,247,0.25);
-  border-radius:12px; padding:9px 10px}
-.prev-best .pb-cap{font-size:9px; color:var(--muted); letter-spacing:.5px}
-.prev-best .pb-val{font-size:12px}
-.prev-best .pb-val b{font-family:'Bangers',cursive; font-size:18px; letter-spacing:1px; color:var(--green-l)}
-.prev-best .pb-none{font-size:11px; color:var(--muted)}
-.modal .invite{font-size:11px; color:var(--muted); line-height:1.5; margin-bottom:14px}
-.name-row{display:flex; gap:8px; margin-bottom:14px}
-.name-row input{flex:1; padding:11px 12px; border-radius:11px; border:1px solid rgba(168,85,247,0.4);
-  background:rgba(255,255,255,0.07); color:#fff; font-family:'Fredoka One',cursive; font-size:13px; -webkit-user-select:text; user-select:text}
-.name-row input:focus{outline:none; border-color:var(--purple)}
+.modal{width:100%; max-width:370px; margin:auto; text-align:center}
+.modal .panneau{margin-top:-22px; padding:27px 17px 17px; animation:entre .28s ease-out}
+@keyframes entre{from{transform:translateY(26px) scale(.96)}}
+#modalHeros{height:clamp(130px,27vh,220px)}
+.modal h3{font-family:var(--titre); font-weight:400; font-size:30px; line-height:1.05; color:var(--rouge-f); margin-bottom:8px}
+.modal p{font-size:15px; line-height:1.45; color:var(--encre); margin-bottom:14px}
+.stat-grid{display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:7px; margin-bottom:9px}
+.stat-grid > div{display:flex; flex-direction:column; justify-content:space-between; padding:8px 3px; border-radius:13px; background:#e8f1fb}
+.stat-grid > div:first-child{background:linear-gradient(180deg,#ffe48a,#ffd23f)}
+.stat-grid span{font-size:13px; line-height:1.1; color:var(--doux)} .stat-grid > div:first-child span{color:#7a4a08}
+.stat-grid b{font-family:var(--titre); font-weight:400; font-size:23px; line-height:1.2; white-space:nowrap}
+.stat-grid b.gold{font-size:30px; line-height:1}
+.prev-best{display:flex; flex-direction:column; padding:7px 10px; margin-bottom:9px; border-radius:13px; border:2px dotted #cbbf9f; font-size:14px}
+.prev-best .pb-cap{font-size:13px; color:var(--doux)}
+.prev-best b{font-family:var(--titre); font-weight:400; font-size:18px}
+.modal .invite{font-size:14px; line-height:1.35; color:var(--doux); margin-bottom:13px}
+.modal .invite.rate{color:var(--rouge-f)}
+.modal .menu-btn{min-height:50px; font-size:19px; margin-bottom:11px; padding:9px 16px}
+.modal .panneau > .menu-btn:last-child{margin-bottom:4px}
+
+@media (max-height:700px){ .logo{width:min(76%,280px); margin-top:30px} #heros{min-height:190px} .menu-btn{min-height:50px; font-size:19px; margin-bottom:10px} .btn-unique{min-height:58px; font-size:25px} #modalHeros{height:118px} .hud{margin-top:20px} }
+@media (prefers-reduced-motion:reduce){ #nuages,body.secousse #terre,body.secousse #jeu,body.secousse #scene,body.rush .chrono{animation:none} }
 </style>
 </head>
-<body>
+<body data-heure="matin">
+<div id="decor" aria-hidden="true"><canvas id="ciel"></canvas><canvas id="nuages"></canvas><canvas id="terre"></canvas></div>
+<canvas id="jeu" aria-hidden="true"></canvas>
+<div id="voile"></div>
+
 <div class="app">
 
-  <!-- BRAND HEADER -->
-  <div class="brand">
-    <img alt="Francis" id="brandImg" src="assets/francis-default.webp">
-    <h1>CHICKEN REFLEX</h1>
-    <div class="tagline" id="tagline">LE COQ FRANCIS</div>
-  </div>
-
   <!-- ============ MENU ============ -->
-  <div class="card" id="screenMenu">
-    <button class="menu-btn btn-unique" onclick="show('screenFree')">
-      <span class="ico">&#127919;</span><span id="lblFree">JEU LIBRE</span>
-    </button>
-
-    <button class="menu-btn btn-purple" onclick="openBoard()">
-      <span class="ico">&#127942;</span><span id="lblBoardBtn">CLASSEMENT GÉNÉRAL</span>
-    </button>
-
-    <button class="menu-btn btn-comp-orange" id="btnWallet" onclick="goConnectWallet()">
-      <span class="ico">&#128091;</span>
-      <span class="wallet-text"><span id="lblWallet">CONNECT WALLET</span><span class="wallet-sub" id="walletSub"></span></span>
-      <span class="lock" id="walletLock"></span>
-    </button>
-
-    <div class="name-row" id="nameRow">
-      <input id="name" maxlength="24" placeholder="Ton pseudo">
-    </div>
-
+  <div class="ecran" id="screenMenu">
     <div class="lang-row">
-      <button class="flag-btn" id="flagFR" onclick="setLang('fr')">
+      <button class="flag-btn" id="flagFR" aria-label="Français" onclick="setLang('fr')">
         <svg viewBox="0 0 3 2"><rect width="1" height="2" x="0" fill="#0055A4"/><rect width="1" height="2" x="1" fill="#fff"/><rect width="1" height="2" x="2" fill="#EF4135"/></svg>
       </button>
-      <button class="flag-btn" id="flagEN" onclick="setLang('en')">
-        <svg viewBox="0 0 60 30"><clipPath id="s"><rect width="60" height="30"/></clipPath><g clip-path="url(#s)"><rect width="60" height="30" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 30,30M0,15 60,15" stroke="#fff" stroke-width="10"/><path d="M30,0 30,30M0,15 60,15" stroke="#C8102E" stroke-width="6"/></g></svg>
+      <button class="flag-btn" id="flagEN" aria-label="English" onclick="setLang('en')">
+        <svg viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice"><clipPath id="s"><rect width="60" height="30"/></clipPath><g clip-path="url(#s)"><rect width="60" height="30" fill="#012169"/><path d="M0,0 60,30M60,0 0,30" stroke="#fff" stroke-width="6"/><path d="M0,0 60,30M60,0 0,30" stroke="#C8102E" stroke-width="4"/><path d="M30,0 30,30M0,15 60,15" stroke="#fff" stroke-width="10"/><path d="M30,0 30,30M0,15 60,15" stroke="#C8102E" stroke-width="6"/></g></svg>
+      </button>
+    </div>
+    <svg class="logo" viewBox="0 0 350 158" role="img" aria-label="Chicken Reflex, Le Coq Francis">
+      <g transform="rotate(-3 175 70)">
+        <text x="175" y="60" font-size="66" fill="#16225a" stroke="#16225a" stroke-width="23" transform="translate(0 5)">CHICKEN</text>
+        <text x="175" y="121" font-size="76" fill="#16225a" stroke="#16225a" stroke-width="23" transform="translate(0 5)">REFLEX</text>
+        <text x="175" y="60" font-size="66" fill="#fff" stroke="#16225a" stroke-width="13">CHICKEN</text>
+        <text x="175" y="121" font-size="76" fill="#ffd23f" stroke="#16225a" stroke-width="13">REFLEX</text>
+      </g>
+      <g transform="translate(175 143)"><path d="M-92 -12H92L82 1L92 14H-92L-82 1Z" fill="#e3263b" stroke="#16225a" stroke-width="3.500" stroke-linejoin="round"/><text y="7.500" font-size="16" fill="#fff" letter-spacing=".5">LE COQ FRANCIS</text></g>
+    </svg>
+    <div id="heros"></div>
+    <div class="menu-bas">
+      <button class="menu-btn btn-unique" onclick="show('screenFree')">
+        <svg class="ico" viewBox="0 0 28 28"><circle cx="14" cy="14" r="13" fill="#2450b8" stroke="#fff" stroke-width="2"/><circle cx="14" cy="14" r="8" fill="#fff"/><circle cx="14" cy="14" r="4" fill="#e3263b"/></svg>
+        <span id="lblFree">JEU LIBRE</span>
+      </button>
+      <button class="menu-btn btn-purple" onclick="openBoard()">
+        <svg class="ico" viewBox="0 0 28 28"><path d="M7 3h14v7c0 5-3 8-7 8s-7-3-7-8Z" fill="#ffd23f" stroke="#7a4305" stroke-width="1.800"/><path d="M7 6H2.500c0 5 2 7 5 7.500M21 6h4.500c0 5-2 7-5 7.500" fill="none" stroke="#ffd23f" stroke-width="2.400"/><path d="M12 18h4v4h4v3.500H8V22h4Z" fill="#ffd23f" stroke="#7a4305" stroke-width="1.800" stroke-linejoin="round"/></svg>
+        <span id="lblBoardBtn">CLASSEMENT GÉNÉRAL</span>
+      </button>
+      <button class="menu-btn btn-comp-orange" id="btnWallet" onclick="goConnectWallet()">
+        <svg class="ico" viewBox="0 0 28 28"><path d="M4 9 20 3v6" fill="#c98a4a" stroke="#4a2607" stroke-width="2" stroke-linejoin="round"/><rect x="3" y="8" width="22" height="16" rx="3.500" fill="#a4582a" stroke="#4a2607" stroke-width="2"/><rect x="17" y="13" width="9" height="6.500" rx="3" fill="#ffe48a" stroke="#4a2607" stroke-width="2"/></svg>
+        <span class="wallet-text"><span id="lblWallet">CONNECT WALLET</span><span class="wallet-sub" id="walletSub"></span></span>
+        <span class="lock" id="walletLock"></span>
       </button>
     </div>
   </div>
 
   <!-- ============ FREE PLAY (difficulty) ============ -->
-  <div class="card hidden" id="screenFree">
+  <div class="ecran hidden" id="screenFree">
     <button class="back-btn" id="backFree" onclick="show('screenMenu')">Retour</button>
-    <div class="sec-title" id="freeTitle">JEU LIBRE</div>
-    <div class="sec-sub" id="freeSub">Choisis ta difficulté</div>
-    <div id="levelList"></div>
+    <div class="panneau">
+      <h2 class="sec-title" id="freeTitle">JEU LIBRE</h2>
+      <div class="sec-sub" id="freeSub">Choisis ta difficulté</div>
+      <div id="levelList"></div>
+      <div class="legend" id="legend"></div>
+    </div>
   </div>
 
   <!-- ============ LEADERBOARD ============ -->
-  <div class="card hidden" id="screenBoard">
+  <div class="ecran hidden" id="screenBoard">
     <button class="back-btn" id="backBoard" onclick="show('screenMenu')">Retour</button>
-    <div class="sec-title" id="boardTitle">CLASSEMENT</div>
-    <div class="sec-sub" id="boardSub">Un classement par niveau, depuis le début</div>
-    <div class="tabs" id="boardTabs"></div>
-    <div class="summary-box" id="boardSummary"></div>
-    <div class="scores-box">
-      <div class="sh" id="lblTop">&#127941; TOP 10</div>
-      <div id="board"></div>
-      <div class="no-scores" id="boardState"></div>
+    <div class="panneau">
+      <h2 class="sec-title" id="boardTitle">CLASSEMENT</h2>
+      <div class="sec-sub" id="boardSub">Un classement par niveau, depuis le début</div>
+      <div class="tabs" id="boardTabs"></div>
+      <div class="summary-box" id="boardSummary"></div>
+      <div class="scores-box">
+        <div class="sh" id="lblTop">TOP 10</div>
+        <div id="board"></div>
+        <div class="no-scores" id="boardState"></div>
+      </div>
     </div>
   </div>
 
   <!-- ============ GAME ============ -->
-  <div class="card hidden" id="screenGame">
+  <div class="ecran hidden" id="screenGame">
     <div class="game-top">
-      <button class="back-btn" id="backGame" style="margin-bottom:0" onclick="quitGame()">Menu</button>
+      <button class="back-btn" id="backGame" onclick="quitGame()">Menu</button>
       <span class="lvl-badge" id="lvlBadge"></span>
     </div>
-
     <div class="hud">
       <div class="chip score"><span class="lab" id="labScore">SCORE</span><span class="num" id="score">0</span></div>
-      <div class="chip time"><span class="lab" id="labTime">TEMPS</span><span class="num" id="time">30.0</span></div>
+      <div class="medaillon" id="medaillon"></div>
       <div class="chip ms"><span class="lab" id="labMs">RÉACTION</span><span class="num" id="reaction">— ms</span></div>
     </div>
-
-    <div id="stage">
-      <span class="tgt-val" id="tgtVal"></span>
-      <div class="sprite-wrap" id="spriteWrap">
-        <img class="sp" id="sp-francis" src="assets/francis-default.webp" alt="Francis">
-        <img class="sp" id="sp-valet"   src="assets/valet.webp"           alt="Valet">
-        <img class="sp" id="sp-reine"   src="assets/reine.webp"           alt="Reine">
-        <img class="sp" id="sp-roi"     src="assets/roi.webp"             alt="Roi">
-        <div class="sp emoji" id="sp-emoji"></div>
-        <span class="badge-bomb" id="badgeBomb">&#128163;</span>
-      </div>
-      <div id="hint"></div>
-      <div id="flash"></div>
-    </div>
-
-    <div class="legend" id="legend"></div>
+    <div class="chrono"><i id="barre"></i><span><span id="labTime">TEMPS</span><span class="num" id="time">30.0</span></span></div>
+    <div id="stage"><div id="hint"></div></div>
   </div>
 </div>
 
 <!-- ============ MODAL ============ -->
 <div class="modal-bg" id="modalBg">
   <div class="modal">
-    <img id="modalImg" alt="">
-    <h3 id="modalTitle"></h3>
-    <p id="modalText"></p>
-    <div id="modalExtra"></div>
-    <button class="menu-btn btn-purple" style="margin-bottom:8px" id="modalBtn1" onclick="modalAction1()"></button>
-    <button class="menu-btn btn-comp-orange" style="margin-bottom:8px" id="modalBtnMid" onclick="modalActionMid()"></button>
-    <button class="menu-btn btn-neutral" id="modalBtn2" onclick="modalAction2()"></button>
+    <div id="modalHeros"></div>
+    <div class="panneau">
+      <h3 id="modalTitle"></h3>
+      <p id="modalText"></p>
+      <div id="modalExtra"></div>
+      <button class="menu-btn btn-unique" id="modalBtn1" onclick="modalAction1()"></button>
+      <button class="menu-btn btn-purple" id="modalBtnMid" onclick="modalActionMid()"></button>
+      <button class="menu-btn btn-neutral" id="modalBtn2" onclick="modalAction2()"></button>
+    </div>
   </div>
 </div>
 
+<!-- Les acteurs passent devant l'interface : le béret de Francis dépasse du médaillon. -->
+<canvas id="scene" aria-hidden="true"></canvas>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<script src="js/decor.js?v=2"></script>
+<script src="js/acteurs.js?v=2"></script>
+<script src="js/effets.js?v=2"></script>
 <script>
 /* =====================================================================
    CONSTANTES
@@ -380,42 +355,44 @@ const EARLY_PENALTY  = -1;
 
 /* Cadenas SVG (l'emoji 🔓 rend mal sur Telegram/iOS) — identiques aux autres jeux Francis. */
 const LOCK_OPEN = '<svg width="20" height="22" viewBox="0 0 30 34" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle">'+
-  '<path d="M8 15 V10 a7 7 0 0 1 13.5 -2.6" fill="none" stroke="#bbf7d0" stroke-width="3.2" stroke-linecap="round"/>'+
-  '<rect x="4" y="15" width="22" height="16" rx="3" fill="#bbf7d0"/>'+
-  '<circle cx="15" cy="22" r="2.6" fill="#14532d"/>'+
-  '<rect x="13.7" y="22" width="2.6" height="5.5" rx="1.3" fill="#14532d"/></svg>';
+  '<path d="M8 15 V10 a7 7 0 0 1 13.5 -2.6" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>'+
+  '<rect x="4" y="15" width="22" height="16" rx="3" fill="currentColor"/>'+
+  '<circle cx="15" cy="22" r="2.6" fill="#fff" opacity=".9"/>'+
+  '<rect x="13.7" y="22" width="2.6" height="5.5" rx="1.3" fill="#fff" opacity=".9"/></svg>';
 const LOCK_CLOSED = '<svg width="20" height="22" viewBox="0 0 30 34" xmlns="http://www.w3.org/2000/svg" style="vertical-align:middle">'+
-  '<path d="M8.5 15 V10 a6.5 6.5 0 0 1 13 0 V15" fill="none" stroke="#fde68a" stroke-width="3.2" stroke-linecap="round"/>'+
-  '<rect x="4" y="15" width="22" height="16" rx="3" fill="#fde68a"/>'+
-  '<circle cx="15" cy="22" r="2.6" fill="#78350f"/>'+
-  '<rect x="13.7" y="22" width="2.6" height="5.5" rx="1.3" fill="#78350f"/></svg>';
+  '<path d="M8.5 15 V10 a6.5 6.5 0 0 1 13 0 V15" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>'+
+  '<rect x="4" y="15" width="22" height="16" rx="3" fill="currentColor"/>'+
+  '<circle cx="15" cy="22" r="2.6" fill="#fff" opacity=".9"/>'+
+  '<rect x="13.7" y="22" width="2.6" height="5.5" rx="1.3" fill="#fff" opacity=".9"/></svg>';
 
 /* ---------- Les cibles ----------
-   Les coqs de ChickenFight valent gros, les objets de la ferme valent 1,
-   le renard et l'oeuf piege coutent 2 points. */
+   Les coqs valent gros, les objets de la ferme valent 1, le renard et l'oeuf
+   piege coutent 2 points. Les dessins et les animations de chacun sont dans
+   js/acteurs.js ; l'emoji ne sert que si une image n'a pas pu se charger. */
 const TARGETS = {
-  egg:     {kind:'emoji', glyph:'🥚', pts:1},
-  corn:    {kind:'emoji', glyph:'🌽', pts:1},
-  worm:    {kind:'emoji', glyph:'🐛', pts:1},
-  coin:    {kind:'emoji', glyph:'💰', pts:1},
-  francis: {kind:'img',   el:'sp-francis',      pts:2},
-  valet:   {kind:'img',   el:'sp-valet',        pts:3},
-  reine:   {kind:'img',   el:'sp-reine',        pts:4},
-  roi:     {kind:'img',   el:'sp-roi',          pts:5},
-  fox:     {kind:'emoji', glyph:'🦊', pts:TRAP_POINTS, trap:true},
-  bomb:    {kind:'emoji', glyph:'🥚', pts:TRAP_POINTS, trap:true, bomb:true},
+  egg:     {glyph:'🥚', pts:1},
+  corn:    {glyph:'🌽', pts:1},
+  worm:    {glyph:'🐛', pts:1},
+  coin:    {glyph:'💰', pts:1},
+  francis: {glyph:'🐓', pts:2},
+  valet:   {glyph:'🃏', pts:3},
+  reine:   {glyph:'👸', pts:4},
+  roi:     {glyph:'🤴', pts:5},
+  fox:     {glyph:'🦊', pts:TRAP_POINTS, trap:true},
+  bomb:    {glyph:'💣', pts:TRAP_POINTS, trap:true},
 };
 
 /* ---------- Les 3 niveaux ----------
-   window = temps d'affichage, gap = temps mort. Seul Difficile est holderOnly. */
+   window = temps d'affichage, gap = temps mort. Seul Difficile est holderOnly.
+   heure = decor de la fete du village (js/decor.js). */
 const LEVELS = [
-  {id:'easy',   stars:'⭐',              holderOnly:false, window:1100, gap:430,
+  {id:'easy',   stars:1, heure:'matin', holderOnly:false, window:1100, gap:430,
    randomPos:false, minScale:1,
    weights:{egg:14,corn:13,worm:13,coin:12,francis:24,valet:12,reine:6,roi:2,fox:4,bomb:0}},
-  {id:'medium', stars:'⭐⭐',        holderOnly:false,  window:820,  gap:310,
+  {id:'medium', stars:2, heure:'soir',  holderOnly:false,  window:820,  gap:310,
    randomPos:true,  minScale:1,
    weights:{egg:10,corn:10,worm:10,coin:10,francis:22,valet:14,reine:8,roi:3,fox:13,bomb:0}},
-  {id:'hard',   stars:'⭐⭐⭐',  holderOnly:true,  window:620,  gap:215,
+  {id:'hard',   stars:3, heure:'nuit',  holderOnly:true,  window:620,  gap:215,
    randomPos:true,  minScale:0.45,
    weights:{egg:8,corn:8,worm:8,coin:8,francis:20,valet:14,reine:9,roi:4,fox:16,bomb:5}},
 ];
@@ -428,25 +405,25 @@ const I18N = {
     free:'JEU LIBRE', boardBtn:'CLASSEMENT GÉNÉRAL', wallet:'CONNECT WALLET',
     freeTitle:'JEU LIBRE', freeSub:'Choisis ta difficulté',
     boardTitle:'CLASSEMENT GÉNÉRAL', boardSub:'Un classement par niveau, depuis le début',
-    top:'🏆 TOP 10', retour:'Retour', menu:'Menu',
+    top:'TOP 10', retour:'Retour', menu:'Menu',
     you:'Toi', notPlayed:'Pas encore joué', champion:'Champion',
     bestScore:'Meilleur score', bestTime:'Meilleur temps de réaction', points:'points',
     yourBestRun:'Ta meilleure performance', beaten:'Ancienne meilleure performance',
-    bestTimeShort:'MEILLEUR TEMPS',
+    bestTimeShort:'Meilleur temps',
     firstRun:'Première partie sur ce niveau !',
     goSeeBoard:'Ton classement mondial t\'attend dans la rubrique Classement.',
-    worldBoard:'🏆 CLASSEMENT MONDIAL',
+    worldBoard:'CLASSEMENT MONDIAL',
     newRecord:'NOUVEAU RECORD !', noRecord:'Record non battu, rien n\'est envoyé.',
     yourRecord:'Ton record',
     yourBest:'Ton meilleur', ptsShort:'pts', playersTotal:'joueur(s) classé(s)',
     lvl:['Facile','Moyen','Difficile'],
     lvlMeta:['Ouvert à tous','Ouvert à tous','Réservé aux holders $FRANC'],
-    score:'SCORE', time:'TEMPS', ms:'RÉACTION',
+    score:'Score', time:'Temps', ms:'Réaction',
     tap:'TAPE !', dontTap:'NE TAPE PAS !',
     early:'TROP TÔT', anticip:'ANTICIPÉ', missed:'RATÉ', dodged:'OUF !',
     ready:'PRÊT ?', go:'GO !',
-    over:'PARTIE TERMINÉE', rank:'RANG', hits:'TOUCHÉS', missCnt:'RATÉS',
-    best:'MEILLEUR', avg:'MOYENNE', pts:'POINTS',
+    over:'PARTIE TERMINÉE', rank:'RANG', hits:'Touchés', missCnt:'RATÉS',
+    best:'MEILLEUR', avg:'MOYENNE', pts:'Points',
     sending:'Envoi du score...', sendFail:'Score non enregistré',
     tgOnly:'Classement réservé à Telegram',
     bestToday:'Ton record', players:'joueur(s) classé(s)',
@@ -456,31 +433,31 @@ const I18N = {
     wConnected:'Connecté', wNoFranc:'Wallet connecté, pas de $FRANC', wNotConnected:'Non connecté',
     nick:'Ton pseudo', noScores:'Aucun score. Sois le premier !',
     loading:'Chargement...', boardFail:'Classement indisponible',
-    share:'📣 Partager', legendNo:'NE PAS TAPER',
+    share:'Partager', legendNo:'Ne pas taper : −2',
   },
   en:{
     free:'FREE PLAY', boardBtn:'ALL-TIME LEADERBOARD', wallet:'CONNECT WALLET',
     freeTitle:'FREE PLAY', freeSub:'Choose your difficulty',
     boardTitle:'ALL-TIME LEADERBOARD', boardSub:'One leaderboard per level, since day one',
-    top:'🏆 TOP 10', retour:'Back', menu:'Menu',
+    top:'TOP 10', retour:'Back', menu:'Menu',
     you:'You', notPlayed:'Not played yet', champion:'Champion',
     bestScore:'Best score', bestTime:'Best reaction time', points:'points',
     yourBestRun:'Your best run', beaten:'Previous best run',
-    bestTimeShort:'BEST TIME',
+    bestTimeShort:'Best time',
     firstRun:'First run on this level !',
     goSeeBoard:'Your world ranking is waiting in the Leaderboard section.',
-    worldBoard:'🏆 WORLD LEADERBOARD',
+    worldBoard:'WORLD LEADERBOARD',
     newRecord:'NEW RECORD !', noRecord:'Record not beaten, nothing sent.',
     yourRecord:'Your record',
     yourBest:'Your best', ptsShort:'pts', playersTotal:'ranked player(s)',
     lvl:['Easy','Medium','Hard'],
     lvlMeta:['Open to everyone','Open to everyone','$FRANC hodlers only'],
-    score:'SCORE', time:'TIME', ms:'REACTION',
+    score:'Score', time:'Time', ms:'Reaction',
     tap:'TAP !', dontTap:'DON\'T TAP !',
     early:'TOO EARLY', anticip:'GUESSED', missed:'MISSED', dodged:'PHEW !',
     ready:'READY ?', go:'GO !',
-    over:'GAME OVER', rank:'RANK', hits:'HITS', missCnt:'MISSES',
-    best:'BEST', avg:'AVERAGE', pts:'POINTS',
+    over:'GAME OVER', rank:'RANK', hits:'Hits', missCnt:'MISSES',
+    best:'BEST', avg:'AVERAGE', pts:'Points',
     sending:'Sending score...', sendFail:'Score not saved',
     tgOnly:'Leaderboard is Telegram-only',
     bestToday:'Your record', players:'ranked player(s)',
@@ -490,7 +467,7 @@ const I18N = {
     wConnected:'Connected', wNoFranc:'Wallet linked, no $FRANC', wNotConnected:'Not connected',
     nick:'Your nickname', noScores:'No score yet. Be the first !',
     loading:'Loading...', boardFail:'Leaderboard unavailable',
-    share:'📣 Share', legendNo:'DON\'T TAP',
+    share:'Share', legendNo:'Don\'t tap: −2',
   },
 };
 let lang = localStorage.getItem('flcr_lang') || 'fr';
@@ -625,7 +602,7 @@ function summaryLine(s){
   if(!s) return '';
   if(!s.top) return `<span class="sum empty">${t('noScores')}</span>`;
   return `<span class="sum">
-      <span class="sum-name">🥇 ${esc(s.top.name)}</span>
+      <span class="sum-name"><i class="rosette"></i>${esc(s.top.name)}</span>
       <span class="sum-stat">${t('bestScore')} : <b>${s.top.score}</b> ${t('points')}</span>
       <span class="sum-stat">${t('bestTime')} : <b>${s.top.best_ms ?? '—'}</b> ms</span>
     </span>`;
@@ -638,6 +615,8 @@ const SCREENS=['screenMenu','screenFree','screenBoard','screenGame'];
 function show(id){
   SCREENS.forEach(s=>document.getElementById(s).classList.toggle('hidden', s!==id));
   document.body.classList.toggle('playing', id==='screenGame');
+  if(id!=='screenGame') Decor.changer('matin');
+  Scene.ecran(id);
   window.scrollTo(0,0);
 }
 
@@ -659,9 +638,11 @@ function setLang(l){
   document.getElementById('labScore').textContent=t('score');
   document.getElementById('labTime').textContent=t('time');
   document.getElementById('labMs').textContent=t('ms');
-  document.getElementById('name').placeholder=t('nick');
   renderWalletStatus(); renderLevelList(); renderTabs(); renderLegend();
 }
+
+const ETOILE = '<svg viewBox="0 0 24 24" class="@"><path d="M12 2l3 6.600 7.200.8-5.400 4.900 1.500 7.100L12 17.800 5.700 21.400l1.500-7.100L1.800 9.400 9 8.600Z"/></svg>';
+const etoiles = (n) => `<span class="etoiles">${[1,2,3].map(i=>ETOILE.replace('@', i<=n?'on':'')).join('')}</span>`;
 
 function renderLevelList(){
   const list=document.getElementById('levelList'); list.innerHTML='';
@@ -669,10 +650,12 @@ function renderLevelList(){
     const unlocked = !lv.holderOnly || isHolder;
     const btn=document.createElement('button');
     btn.className='lvl-btn '+(unlocked?'unlocked':'lockedb');
-    btn.innerHTML=`<span class="ll"><span><span class="stars">${lv.stars}</span> ${t('lvl')[i]}</span>
-        <span class="meta-mini">${t('lvlMeta')[i]} · ${(lv.window/1000).toFixed(2)}s</span>
+    btn.innerHTML=`<canvas width="208" height="250"></canvas>
+      <span class="ll"><span class="nom">${t('lvl')[i]} ${etoiles(lv.stars)}</span>
+        <span class="meta-mini">${t('lvlMeta')[i]} · ${(lv.window/1000).toFixed(2)} s</span>
         ${summaryLine(SUMMARIES[lv.id])}</span>
       <span class="lk">${unlocked?LOCK_OPEN:LOCK_CLOSED}</span>`;
+    Decor.vignette(btn.firstChild, lv.heure);
     btn.onclick=()=>{ if(!unlocked){ showLockModal(); return; } startGame(i); };
     list.appendChild(btn);
   });
@@ -690,27 +673,130 @@ function renderTabs(){
 }
 
 function renderLegend(){
-  const rows=[
-    {k:'francis',v:'+2'},{k:'valet',v:'+3'},{k:'reine',v:'+4'},{k:'roi',v:'+5'},
-  ];
-  const src={francis:'assets/francis-default.webp',valet:'assets/valet.webp',
-             reine:'assets/reine.webp',roi:'assets/roi.webp'};
-  let html = `<span class="lg"><span style="font-size:16px">🥚🌽🐛💰</span><b>+1</b></span>`;
-  html += rows.map(r=>`<span class="lg"><img src="${src[r.k]}" alt=""><b>${r.v}</b></span>`).join('');
-  html += `<span class="lg no"><span style="font-size:16px">🦊</span><b>${t('legendNo')}</b></span>`;
-  document.getElementById('legend').innerHTML=html;
+  const vues=[['oeuf','+1'],['pilote','+2'],['valet','+3'],['reine','+4'],['roi','+5']];
+  const box=document.getElementById('legend');
+  box.innerHTML = vues.map(([k,v])=>`<span class="lg"><canvas data-k="${k}"></canvas><b>${v}</b></span>`).join('')
+    + `<span class="lg no"><canvas data-k="renard"></canvas><canvas data-k="piege"></canvas><b>${t('legendNo')}</b></span>`;
+  box.querySelectorAll('canvas').forEach(c=>Scene.miniature(c, c.dataset.k));
 }
+
+/* =====================================================================
+   LA SCENE : relie le moteur aux dessins (js/decor.js, acteurs.js, effets.js).
+   Une seule boucle dessine, dans l'ordre : fanions et cible, acteurs, effets.
+   ===================================================================== */
+const Scene = (() => {
+  const $=(id)=>document.getElementById(id), {Theatre, Acteur} = Acteurs;
+  const CALME = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  Decor.monter(document); Effets.preparer();
+  const theatre=new Theatre($('scene')), jeu=$('jeu').getContext('2d'), fx=$('fx').getContext('2d');
+  let L=0, H=0, dpr=1, dernier=0, ecran='screenMenu', heros=null, modal=null, cible=null, partante=null;
+  const portrait=new Acteur('francis',0,0,0); portrait.jouer('veille'); let finHumeur=0;
+
+  const images = theatre.charger(['pilote'],'assets/')
+    .then(()=>theatre.charger(Object.keys(Acteurs.PLANCHES),'assets/')).then(()=>renderLegend());
+
+  function taille(){
+    L=innerWidth; H=innerHeight; dpr=Math.min(2, devicePixelRatio||1); if(L*H*dpr*dpr>4.5e6) dpr=Math.max(1, Math.sqrt(4.5e6/(L*H)));
+    for(const c of [jeu,fx]){ c.canvas.width=Math.round(L*dpr); c.canvas.height=Math.round(H*dpr); }
+    theatre.taille(L,H,dpr); Decor.peindre();
+  }
+
+  /* Francis de l'accueil : sur son perchoir, devant la cocarde. */
+  function dessinerHeros(dt){
+    const b=$('heros').getBoundingClientRect(); if(b.height<60) return;
+    const T=Math.min(b.height*.80, b.width*.78, 330), x=b.left+b.width/2, y=b.top+b.height*.50;
+    if(!heros){ heros=new Acteur('francis',0,0,T); heros.jouer('accueil'); heros.vu=0; }
+    heros.vu+=dt; heros.avancer(dt);
+    const dx=Effets.cible(jeu,{x,y,taille:T,t:heros.vu},-20);
+    theatre.dessiner(heros.image, heros.p, x+T*.02+dx, y+T*.5, T);
+  }
+  function dessinerCible(c, dt, now){
+    c.t+=dt; c.a.avancer(dt);
+    if(c.issue) c.sortie=Math.min(1, c.a.depuis/c.a.duree);
+    else { c.reste = G.shownAt>=c.ne ? 1-(now-G.shownAt)/c.fin : 1; c.a.hate=1-c.reste;
+           if(c.cle==='bomb' && !CALME) Effets.etincelles(c.x+c.taille*.19, c.y-c.taille*.42); }
+    const dx=Effets.cible(jeu, c, 0);
+    if(theatre.pret(c.a.image)) theatre.dessiner(c.a.image, c.a.p, c.x+dx, c.y+c.taille*.5, c.taille);
+    else { fx.globalAlpha=1-(c.sortie||0); fx.font=Math.round(c.taille*.6)+'px sans-serif'; fx.textAlign='center'; fx.fillText(TARGETS[c.cle].glyph, c.x, c.y+c.taille*.2); fx.globalAlpha=1; }
+  }
+  function dessinerPortrait(dt, now){
+    const b=$('medaillon').getBoundingClientRect(); if(!b.width) return;
+    if(finHumeur && now>finHumeur){ finHumeur=0; portrait.jouer(document.body.classList.contains('rush')?'presse':'veille'); }
+    portrait.avancer(dt);
+    const R=b.width/2, cx=b.left+R, cy=b.top+R, T=b.width*1.92;
+    theatre.dessiner(portrait.image, portrait.p, cx-T*.10, cy+T*.70, T, [cx, cy, R]);
+  }
+
+  function boucle(now){
+    requestAnimationFrame(boucle);
+    const dt=Math.min(60, now-dernier||16); dernier=now;
+    jeu.setTransform(dpr,0,0,dpr,0,0); jeu.clearRect(0,0,L,H); fx.setTransform(dpr,0,0,dpr,0,0); fx.clearRect(0,0,L,H);
+    theatre.effacer(); Effets.avancer(dt);
+    const enJeu = ecran==='screenGame';
+    Decor.animer(jeu, CALME?0:now, enJeu ? $('stage').getBoundingClientRect().top+8 : 26);
+    Effets.dessous(jeu);
+    if(enJeu){
+      if(partante){ dessinerCible(partante,dt,now); if(partante.a.fini) partante=null; }
+      if(cible) dessinerCible(cible,dt,now);
+      if(!modal) dessinerPortrait(dt,now);
+    } else if(ecran==='screenMenu' && !modal) dessinerHeros(dt);
+    if(modal){
+      const b=$('modalHeros').getBoundingClientRect(), T=b.height*.92; modal.avancer(dt);
+      theatre.dessiner(modal.image, modal.p, b.left+b.width/2, b.bottom-T*.03, T);
+      if(!CALME){ if(modal.phase==='victoire'){ if(Math.random()<dt/70) Effets.cotillons(L); } else if(Math.random()<dt/420) Effets.larmes(b.left+b.width/2+T*.13, b.top+b.height*.40, T*.13); }
+    }
+    Effets.dessus(fx);
+  }
+
+  return {
+    CALME, images, theatre,
+    ecran(id){ ecran=id; if(id!=='screenGame'){ cible=partante=null; document.body.classList.remove('piege','rush'); } if(id!=='screenMenu') heros=null; Effets.vider(); },
+    demarrer(){
+      taille(); let attente; addEventListener('resize',()=>{ clearTimeout(attente); attente=setTimeout(taille,120); });
+      $('heros').addEventListener('pointerdown',()=>{ if(!heros || heros.phase==='caresse') return; const b=$('heros').getBoundingClientRect(); heros.jouer('caresse'); Effets.bouquet('francis', b.left+b.width/2, b.top+b.height*.45, b.height*.8); tg?.HapticFeedback?.impactOccurred?.('light'); });
+      (document.fonts?.ready || Promise.resolve()).then(Effets.prechauffer);
+      requestAnimationFrame(boucle);
+    },
+    /* Une cible apparait. pos : centre et taille, en pixels d'ecran. */
+    montrer(cle, pos, fin){
+      partante=null; Effets.reculer(); cible={cle, x:pos.x, y:pos.y, taille:pos.taille, fin, t:0, ne:performance.now(), piege:!!TARGETS[cle].trap, a:new Acteur(cle,0,0,pos.taille)};
+      document.body.classList.toggle('piege', cible.piege);
+      if(cle==='roi') setTimeout(()=>{ if(cible?.cle==='roi') Effets.poussiere(cible.x, cible.y+cible.taille*.5, cible.taille); }, 90);
+    },
+    /* Elle s'en va : 'Touche', 'Rate' ou 'Esquive', avant que la suivante n'arrive. */
+    retirer(issue, gap){
+      document.body.classList.remove('piege'); if(!cible) return;
+      if(issue){ partante=cible; partante.issue=issue; partante.a.jouer('sortie'+issue, Math.min(gap*.94, 430)); if(issue==='Touche') Effets.bouquet(cible.cle, cible.x, cible.y, cible.taille); }
+      cible=null;
+    },
+    /* Ou ecrire le mot : a cote de la cible, du cote ou il y a de la place, pour ne pas cacher sa tete. */
+    point(l){
+      const c=cible||partante, b=$('stage').getBoundingClientRect(); if(!c) return {x:b.left+b.width/2, y:b.top+b.height*.42};
+      const cote = c.x > b.left+b.width/2+4 ? -1 : 1;
+      return {x:Math.min(b.right-l, Math.max(b.left+l, c.x+cote*c.taille*.58)), y:Math.max(b.top+50, c.y-c.taille*.40)};
+    },
+    humeur(h, ms){ portrait.jouer(h); finHumeur=performance.now()+ms; },
+    secouer(){ if(CALME) return; const c=document.body.classList; c.remove('secousse'); void document.body.offsetWidth; c.add('secousse'); setTimeout(()=>c.remove('secousse'),340); },
+    modale(etat){ modal=null; document.body.classList.toggle('modale', !!etat); Effets.vider(); if(etat){ modal=new Acteur('francis',0,0,0); modal.jouer(etat); } },
+    /* Petit portrait fixe, pour la liste des cibles. */
+    miniature(toile, k){
+      const im=theatre.images[k], pl=Acteurs.PLANCHES[k]; toile.width=toile.height=120; if(!im) return;
+      const c=toile.getContext('2d'), e=116/Math.max(pl.h,pl.w); c.translate(60-pl.w*e/2, 60-pl.h*e/2); c.scale(e,e); c.imageSmoothingQuality='high';
+      for(const q of pl.c) if(q.n!=='paupieres') c.drawImage(im,...q.s,...q.p,q.s[2],q.s[3]);
+    },
+  };
+})();
 
 /* =====================================================================
    MOTEUR DU JEU
    ===================================================================== */
 const el={};
-['stage','hint','flash','score','time','reaction','lvlBadge','sp-emoji','badgeBomb','tgtVal','spriteWrap']
+['stage','hint','score','time','barre','reaction','lvlBadge']
   .forEach(id=>el[id]=document.getElementById(id));
 
 const G={
   state:'idle', level:0, startedAt:0, score:0, hits:0, misses:0, times:[],
-  current:null, shownAt:0, penalised:false, spawnT:null, expireT:null, raf:0,
+  current:null, shownAt:0, penalised:false, spawnT:null, expireT:null, readyT:null, raf:0,
 };
 
 function pickTarget(lv, elapsed){
@@ -729,37 +815,22 @@ function pace(lv, elapsed){
   return {window: Math.round(lv.window*f), gap: Math.round(lv.gap*f)};
 }
 
-function clearSprites(){
-  document.querySelectorAll('.sp').forEach(s=>s.classList.remove('on'));
-  el.badgeBomb.classList.remove('on');
-  el.tgtVal.classList.remove('on');
-}
-
 /* Place la cible dans l'aire de jeu.
-   Facile la garde au centre, Moyen la deplace au hasard, Difficile la deplace
-   ET fait varier sa taille — 200 px reste le maximum, jamais plus. */
-const SPRITE_MAX = 200;
+   Facile la garde au centre et la montre en grand, Moyen la deplace au hasard,
+   Difficile la deplace ET fait varier sa taille. Des que la position change,
+   200 px reste le maximum, jamais plus. */
+const SPRITE_MAX = 200, SPRITE_FACILE = 270;
 function placeSprite(lv){
-  const wrap = el.spriteWrap;
   const box  = el.stage.getBoundingClientRect();
-  const size = Math.round(SPRITE_MAX * (lv.minScale + Math.random()*(1-lv.minScale)));
-
-  wrap.style.width = wrap.style.height = size+'px';
-  el['sp-emoji'].style.fontSize = Math.round(size*0.6)+'px';
-
   const padX = 10;
   const padTop = 10;
-  const padBottom = 54; // on laisse la place au TAPE! / NE TAPE PAS! ancre en bas
+  const padBottom = 70; // on laisse la place au TAPE ! / NE TAPE PAS ! ancre en bas
+  const max  = lv.randomPos ? SPRITE_MAX : Math.min(SPRITE_FACILE, box.width*.60, (box.height-padTop-padBottom)*.74);
+  const size = Math.round(max * (lv.minScale + Math.random()*(1-lv.minScale)));
   const freeX = Math.max(0, box.width  - size - padX*2);
   const freeY = Math.max(0, box.height - size - padTop - padBottom);
-
-  if(lv.randomPos){
-    wrap.style.left = (padX + Math.random()*freeX)+'px';
-    wrap.style.top  = (padTop + Math.random()*freeY)+'px';
-  } else {
-    wrap.style.left = (padX + freeX/2)+'px';
-    wrap.style.top  = (padTop + freeY/2)+'px';
-  }
+  const kx = lv.randomPos ? Math.random() : .5, ky = lv.randomPos ? Math.random() : .5;
+  return {x: box.left + padX + freeX*kx + size/2, y: box.top + padTop + freeY*ky + size/2, taille:size};
 }
 
 function spawn(){
@@ -772,21 +843,9 @@ function spawn(){
 
   G.current=tgt; G.penalised=false;
 
-  placeSprite(lv);
-  clearSprites();
-  if(tgt.kind==='img'){
-    document.getElementById(tgt.el).classList.add('on');
-  } else {
-    el['sp-emoji'].textContent=tgt.glyph;
-    el['sp-emoji'].classList.add('on');
-  }
-  if(tgt.bomb) el.badgeBomb.classList.add('on');
-  if(!tgt.trap){ el.tgtVal.textContent='+'+tgt.pts; el.tgtVal.classList.add('on'); }
-
+  Scene.montrer(key, placeSprite(lv), win);
   el.hint.textContent = tgt.trap ? t('dontTap') : t('tap');
   el.hint.className   = tgt.trap ? 'no' : 'go';
-  el.stage.classList.add('live');
-  el.stage.classList.toggle('trap', !!tgt.trap);
 
   // Le chrono demarre a la frame reellement peinte, pas a l'appel JS.
   requestAnimationFrame(()=>{
@@ -796,25 +855,28 @@ function spawn(){
   });
 }
 
-function clearTarget(){
+/* issue : 'Touche', 'Rate', 'Esquive', ou rien quand la partie s'arrete. */
+function clearTarget(issue, gap){
   clearTimeout(G.expireT);
   G.current=null; G.penalised=false;
-  clearSprites();
+  Scene.retirer(issue, gap);
   el.hint.textContent=''; el.hint.className='';
-  el.stage.classList.remove('live','trap');
 }
 
 function expire(gap){
   if(G.state!=='running' || !G.current) return;
-  if(G.current.trap){ feedback(t('dodged'),'ok'); }   // ne pas taper le renard = bon reflexe
-  else { G.misses++; feedback(t('missed'),'bad'); }
-  clearTarget();
+  const esquive = !!G.current.trap;                   // ne pas taper le renard = bon reflexe
+  if(!esquive) G.misses++;
+  feedback(esquive ? t('dodged') : t('missed'), esquive ? 'ok' : 'bad');
+  Scene.humeur(esquive ? 'malin' : 'decu', 700);
+  clearTarget(esquive ? 'Esquive' : 'Rate', gap);
   G.spawnT=setTimeout(spawn, gap);
 }
 
 function addScore(d){
   G.score=Math.max(SCORE_FLOOR, G.score+d);
   el.score.textContent=G.score;
+  el.score.classList.remove('saute'); void el.score.offsetWidth; el.score.classList.add('saute');
 }
 
 function onTap(){
@@ -823,7 +885,7 @@ function onTap(){
   // Tap dans le vide (y compris pendant le "PRET ?") : anti-matraquage,
   // une seule penalite par cible.
   if(!G.current){
-    if(!G.penalised){ G.penalised=true; addScore(EARLY_PENALTY); feedback(t('early'),'bad'); }
+    if(!G.penalised){ G.penalised=true; addScore(EARLY_PENALTY); feedback(t('early'),'bad'); Scene.humeur('choque',600); }
     return;
   }
   const lv=LEVELS[G.level];
@@ -831,29 +893,29 @@ function onTap(){
   const rt=Math.round(performance.now()-G.shownAt);
   // Plus rapide que le reflexe humain = anticipation, ca ne compte pas.
   if(rt<HUMAN_FLOOR_MS){
-    if(!G.penalised){ G.penalised=true; addScore(EARLY_PENALTY); feedback(t('anticip'),'bad'); }
+    if(!G.penalised){ G.penalised=true; addScore(EARLY_PENALTY); feedback(t('anticip'),'bad'); Scene.humeur('choque',600); }
     return;
   }
 
   if(G.current.trap){
     addScore(TRAP_POINTS);
-    feedback(TRAP_POINTS+' 🦊','bad');
+    feedback('−'+Math.abs(TRAP_POINTS),'bad','',TRAP_POINTS);
+    Scene.humeur('choque', 1000); Scene.secouer();
   } else {
     addScore(G.current.pts);
     G.hits++; G.times.push(rt);
     el.reaction.textContent=rt+' ms';
-    feedback('+'+G.current.pts,'ok');
+    feedback('+'+G.current.pts,'ok', rt+' ms', G.current.pts);
+    Scene.humeur('ravi', 700);
   }
-  clearTarget();
+  clearTarget('Touche', gap);
   G.spawnT=setTimeout(spawn, gap);
 }
 
-let flashT=null;
-function feedback(text,kind){
-  el.flash.textContent=text;
-  el.flash.className='show '+kind;
-  clearTimeout(flashT);
-  flashT=setTimeout(()=>{el.flash.className='';},360);
+/* Le mot s'envole de la cible elle-meme : on n'a pas a quitter l'action des yeux. */
+function feedback(text, kind, sous, pts=0){
+  const k=(pts ? 46+Math.abs(pts)*5 : 36), p=Scene.point(text.length*k*.29+12);
+  Effets.texte(text, p.x, p.y, {col: kind==='bad' ? '#ff6a5a' : pts>=2 ? '#ffd23f' : '#fff', k, sous});
   if(kind==='bad') tg?.HapticFeedback?.notificationOccurred?.('error');
   else tg?.HapticFeedback?.impactOccurred?.('light');
 }
@@ -862,11 +924,13 @@ function tick(){
   if(G.state!=='running') return;
   const left=Math.max(0, ROUND_MS-(performance.now()-G.startedAt));
   el.time.textContent=(left/1000).toFixed(1);
+  el.barre.style.transform=`scaleX(${left/ROUND_MS})`;
+  if(left<6000 && !document.body.classList.contains('rush')){ document.body.classList.add('rush'); Scene.humeur('presse', 0); }
   if(left<=0){ finish(); return; }
   G.raf=requestAnimationFrame(tick);
 }
 
-function startGame(levelIndex){
+async function startGame(levelIndex){
   const lv=LEVELS[levelIndex];
   if(lv.holderOnly && !isHolder){ showLockModal(); return; }
 
@@ -875,16 +939,30 @@ function startGame(levelIndex){
   el.score.textContent='0';
   el.reaction.textContent='— ms';
   el.time.textContent=(ROUND_MS/1000).toFixed(1);
-  el.lvlBadge.textContent=`${lv.stars} ${t('lvl')[levelIndex]}`;
+  el.barre.style.transform='';
+  el.lvlBadge.innerHTML=`${etoiles(lv.stars)} ${t('lvl')[levelIndex]}`;
+  stopLoops();
   clearTarget();
   closeModal();
   show('screenGame');
+  document.body.classList.remove('rush');
+  Decor.changer(lv.heure);
+  Scene.humeur('veille', 0);
+
+  // Les images sont normalement deja la ; sinon on patiente un peu, pas plus.
+  if(!Object.keys(Acteurs.PLANCHES).every(k=>Scene.theatre.pret(k))){
+    el.hint.className='go'; el.hint.textContent=t('loading');
+    await Promise.race([Scene.images, new Promise(r=>setTimeout(r,6000))]);
+    if(G.state!=='running' || G.level!==levelIndex) return;
+  }
 
   // Petit compte a rebours : personne ne demarre en plein reflexe.
-  el.hint.className='go';
+  el.hint.className='depart';
   el.hint.textContent=t('ready');
-  setTimeout(()=>{
+  clearTimeout(G.readyT);
+  G.readyT=setTimeout(()=>{
     if(G.state!=='running') return;
+    el.hint.className='depart feu';
     el.hint.textContent=t('go');
     G.startedAt=performance.now();
     G.raf=requestAnimationFrame(tick);
@@ -894,7 +972,7 @@ function startGame(levelIndex){
 
 function stopLoops(){
   cancelAnimationFrame(G.raf);
-  clearTimeout(G.spawnT); clearTimeout(G.expireT);
+  clearTimeout(G.spawnT); clearTimeout(G.expireT); clearTimeout(G.readyT);
 }
 function quitGame(){
   G.state='idle'; stopLoops(); clearTarget(); show('screenMenu');
@@ -903,6 +981,8 @@ function quitGame(){
 async function finish(){
   G.state='over'; stopLoops(); clearTarget();
   el.time.textContent='0.0';
+  el.barre.style.transform='scaleX(0)';
+  document.body.classList.remove('rush');
 
   const stats={
     score:G.score, hits:G.hits, misses:G.misses,
@@ -914,7 +994,7 @@ async function finish(){
   const known=localBest(mode);
 
   openModal({
-    img: stats.score>0 ? 'assets/francis-happy.webp' : 'assets/francis-sad.webp',
+    heros: stats.score>0 ? 'victoire' : 'defaite',
     title: record ? t('newRecord') : t('over'),
     text: '',
     // La partie qui vient de finir : points, touches, temps. Rien d'autre.
@@ -956,7 +1036,7 @@ async function finish(){
     addShareButton(r, stats);
   }catch(e){
     const p=document.querySelector('#modalExtra .invite');
-    if(p){ p.textContent=t('sendFail'); p.style.color='#fca5a5'; }
+    if(p){ p.textContent=t('sendFail'); p.classList.add('rate'); }
   }
 }
 
@@ -973,7 +1053,7 @@ function addShareButton(r, stats){
   const txt=`🐓 ${player.name} vient de scorer ${r.score} a CHICKEN REFLEX `+
             `(${stats.bestMs??'?'} ms, rang #${r.rank}) ! Tu fais mieux ? 🥚`;
   const b=document.createElement('button');
-  b.className='menu-btn btn-comp-green'; b.style.marginTop='4px';
+  b.className='menu-btn btn-comp-green';
   b.textContent=t('share');
   b.onclick=()=>tg.openTelegramLink(
     'https://t.me/share/url?url='+encodeURIComponent(location.href)+'&text='+encodeURIComponent(txt));
@@ -1018,9 +1098,8 @@ async function loadBoard(){
   }
 }
 function scoreRow(r, isMe){
-  const medal = r.rank===1?'🥇' : r.rank===2?'🥈' : r.rank===3?'🥉' : '#'+r.rank;
   return `<div class="score-row r${r.rank} ${isMe?'me':''}">
-      <span class="rank">${medal}</span>
+      <span class="rank">${r.rank}</span>
       <span class="who">${esc(r.name)}</span>
       <span class="val">${r.score}</span>
       <span class="meta">${r.best_ms ?? '—'} ms</span>
@@ -1037,7 +1116,7 @@ function boardSummaryHtml(s){
          <span class="ms">${s.me.best_ms ?? '—'} ms</span></div>`
     : `<div class="sum-card me none"><span class="cap">${t('yourBest')}</span>
          <b>—</b><span class="pt">${t('notPlayed')}</span></div>`;
-  return `<div class="sum-card top"><span class="cap">🥇 ${t('champion')}</span>
+  return `<div class="sum-card top"><span class="cap">${t('champion')}</span>
       <b>${esc(champ.name)}</b><span class="pt">${champ.score} ${t('ptsShort')}</span>
       <span class="ms">${champ.best_ms ?? '—'} ms</span></div>${me}
     <div class="sum-players">${s.players} ${t('playersTotal')}</div>`;
@@ -1049,10 +1128,9 @@ function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;',
    MODAL
    ===================================================================== */
 let mA1=null, mA2=null, mAM=null;
-function openModal({img,title,text,extra,btn1,btn2,btnMid,a1,a2,aMid}){
+function openModal({heros,title,text,extra,btn1,btn2,btnMid,a1,a2,aMid}){
   const bg=document.getElementById('modalBg');
-  const im=document.getElementById('modalImg');
-  if(img){ im.src=img; im.style.display='block'; } else { im.style.display='none'; }
+  Scene.modale(heros);
   document.getElementById('modalTitle').textContent=title;
   document.getElementById('modalText').innerHTML=text||'';
   document.getElementById('modalText').style.display = text ? 'block':'none';
@@ -1066,14 +1144,14 @@ function openModal({img,title,text,extra,btn1,btn2,btnMid,a1,a2,aMid}){
   mA1=a1; mA2=a2;
   bg.classList.add('on');
 }
-function closeModal(){ document.getElementById('modalBg').classList.remove('on'); }
+function closeModal(){ document.getElementById('modalBg').classList.remove('on'); Scene.modale(null); }
 function modalAction1(){ if(mA1) mA1(); }
 function modalAction2(){ if(mA2) mA2(); }
 function modalActionMid(){ if(mAM) mAM(); }
 
 function showLockModal(){
   openModal({
-    img:'assets/francis-sad.webp', title:t('lockedTitle'), text:t('lockedLvl'),
+    heros:'defaite', title:t('lockedTitle'), text:t('lockedLvl'),
     btn1:t('connect'), btn2:t('later'),
     a1:()=>{ closeModal(); goConnectWallet(); },
     a2:()=>closeModal(),
@@ -1087,11 +1165,8 @@ el.stage.addEventListener('pointerdown', e=>{ e.preventDefault(); onTap(); });
 
 function boot(){
   if(tg){ tg.ready(); tg.expand(); }
-  // Le pseudo libre ne servait qu'a s'inscrire au classement depuis un
-  // navigateur ; le classement n'accepte plus que les identites Telegram.
-  document.getElementById('nameRow').style.display = 'none';
+  Scene.demarrer();
   setLang(lang);
-  renderWalletStatus(); renderLevelList(); renderLegend();
   // Aucun appel au classement ici : les lignes sous les niveaux viennent du
   // cache local. Elles ne se rafraichissent qu'a l'ouverture du classement
   // general ou apres un record. detectHolder() interroge check-franc, pas
