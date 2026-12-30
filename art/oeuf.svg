@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 440 540" width="440" height="540">
+<defs>
+<radialGradient id="c" cx=".36" cy=".3" r=".85"><stop offset="0" stop-color="#fffaf0"/><stop offset=".35" stop-color="#fbe3c0"/><stop offset=".7" stop-color="#eab987"/><stop offset="1" stop-color="#b9743f"/></radialGradient>
+<filter id="b8"><feGaussianBlur stdDeviation="9"/></filter><filter id="b20"><feGaussianBlur stdDeviation="22"/></filter>
+<path id="o" d="M220 26C318 26 408 190 408 324C408 440 326 514 220 514C114 514 32 440 32 324C32 190 122 26 220 26Z"/>
+<clipPath id="k"><use xlink:href="#o"/></clipPath></defs>
+<use xlink:href="#o" fill="url(#c)"/>
+<g clip-path="url(#k)">
+<path d="M60 420C140 520 330 520 420 330L440 540H0Z" fill="#8d4a22" opacity=".38" filter="url(#b20)"/>
+<path d="M392 250C410 380 350 480 240 500" fill="none" stroke="#ffe9c9" stroke-width="12" opacity=".55" filter="url(#b8)"/>
+<g fill="#b8713d" opacity=".5"><ellipse cx="290" cy="180" rx="9" ry="7"/><ellipse cx="322" cy="250" rx="6" ry="8"/><ellipse cx="250" cy="330" rx="8" ry="6"/><ellipse cx="318" cy="352" rx="11" ry="8"/><ellipse cx="180" cy="420" rx="9" ry="6"/><ellipse cx="110" cy="330" rx="6" ry="5"/><ellipse cx="262" cy="430" rx="6" ry="5"/><ellipse cx="236" cy="110" rx="6" ry="5"/><ellipse cx="350" cy="300" rx="4" ry="4"/><ellipse cx="206" cy="262" rx="5" ry="4"/><ellipse cx="146" cy="392" rx="4" ry="4"/><ellipse cx="282" cy="286" rx="4" ry="5"/></g>
+<ellipse cx="150" cy="180" rx="46" ry="84" transform="rotate(24 150 180)" fill="#fff" opacity=".85" filter="url(#b8)"/>
+<ellipse cx="106" cy="292" rx="15" ry="26" transform="rotate(10 106 292)" fill="#fff" opacity=".6" filter="url(#b8)"/>
+</g>
+<use xlink:href="#o" fill="none" stroke="#3b1d12" stroke-width="9"/>
+</svg>
